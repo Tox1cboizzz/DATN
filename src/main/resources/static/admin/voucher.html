@@ -1,0 +1,361 @@
+<section class="w3-animate-opacity voucher-admin-section">
+	<!-- Toast Notification Container -->
+	<div id="toast-container" class="toast-container"></div>
+
+	<div class="w3-bar voucher-button">
+		<button class="w3-bar-item active" id="admin-list-voucher" ng-click="reset()">
+			<i class="fa-solid fa-bars"></i> Danh sách voucher
+		</button>
+		<button class="w3-bar-item" id="admin-create-voucher">
+			<i class="fa-solid fa-plus"></i> Tạo voucher mới
+		</button>
+	</div>
+
+	<!-- Tab 1: List Vouchers -->
+	<div id="admin-list-voucher-tab" class="tab-content active-tab">
+		<table class="admin-voucher-table w3-table-all w3-animate-opacity"
+			   style="color: #000 !important;">
+			<thead>
+				<tr>
+					<th>No.</th>
+					<th>Mã voucher</th>
+					<th>Tên</th>
+					<th>Loại giảm giá</th>
+					<th>Giá trị</th>
+					<th>Đơn tối thiểu</th>
+					<th>Giảm tối đa</th>
+					<th>Ngày bắt đầu</th>
+					<th>Ngày kết thúc</th>
+					<th>Giới hạn</th>
+					<th>Đã dùng</th>
+					<th>Trạng thái</th>
+					<th>Thao tác</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr ng-repeat="item in pager.items">
+					<td>{{$index + 1}}</td>
+					<td><strong>{{item.code}}</strong></td>
+					<td>{{item.name || '-'}}</td>
+					<td>
+						<span ng-if="item.discountType === 'PERCENTAGE'">%</span>
+						<span ng-if="item.discountType === 'FIXED_AMOUNT'">VNĐ</span>
+					</td>
+					<td>{{item.discountValue | number:0}}</td>
+					<td>{{item.minPurchase ? (item.minPurchase | number:0) + ' ₫' : '-'}}</td>
+					<td>{{item.maxDiscount ? (item.maxDiscount | number:0) + ' ₫' : '-'}}</td>
+					<td>{{item.startDate | date:'dd/MM/yyyy'}}</td>
+					<td>{{item.endDate | date:'dd/MM/yyyy'}}</td>
+					<td>{{item.usageLimit || 'Không giới hạn'}}</td>
+					<td>{{item.usedCount || 0}}</td>
+					<td>
+						<span class="voucher-status"
+							  ng-class="{'active': item.status, 'inactive': !item.status}">
+							{{item.status ? 'Hoạt động' : 'Tắt'}}
+						</span>
+					</td>
+					<td>
+						<div class="voucher-actions">
+							<button class="voucher-action-btn view" ng-click="viewDetail(item)">
+								<i class="fa-solid fa-eye"></i> Xem
+							</button>
+							<button class="voucher-action-btn edit" ng-click="edit(item)">
+								<i class="fa-solid fa-pen-to-square"></i> Sửa
+							</button>
+							<button class="voucher-action-btn toggle"
+									ng-class="{'restore': !item.status, 'deactivate': item.status}"
+									ng-click="toggleStatus(item)">
+								<i class="fa-solid" ng-class="{'fa-rotate-left': !item.status, 'fa-ban': item.status}"></i>
+								<span ng-if="item.status">Vô hiệu hóa</span>
+								<span ng-if="!item.status">Khôi phục</span>
+							</button>
+						</div>
+					</td>
+				</tr>
+				<tr ng-if="pager.items.length === 0">
+					<td colspan="13" class="w3-center" style="padding: 20px;">
+						Không có voucher nào
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<div class="w3-center admin-voucher-navigator">
+			<div class="w3-bar">
+				<button class="w3-bar-item" ng-click="pager.first()">
+					<i class="fa-solid fa-backward-step"></i>
+				</button>
+				<button class="w3-bar-item" ng-click="pager.prev()">
+					<i class="fa-solid fa-backward-fast"></i>
+				</button>
+				<button class="w3-bar-item">{{pager.page+1}} / {{pager.count}}</button>
+				<button class="w3-bar-item" ng-click="pager.next()">
+					<i class="fa-solid fa-forward-fast"></i>
+				</button>
+				<button class="w3-bar-item" ng-click="pager.last()">
+					<i class="fa-solid fa-forward-step"></i>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Tab 2: Create/Edit Voucher -->
+	<div id="admin-create-voucher-tab" class="tab-content">
+		<div class="w3-animate-opacity">
+			<form class="admin-voucher-container">
+				<div class="w3-container" style="max-width: 800px; margin: 0 auto;">
+					<p>
+						<label>Mã voucher <i class="w3-text-red">*</i></label>
+						<input ng-model="form.code"
+							   class="w3-input w3-border"
+							   type="text"
+							   placeholder="VD: WELCOME10"
+							   required
+							   maxlength="50"
+							   style="text-transform: uppercase;">
+						<small class="w3-text-grey">Chỉ cho phép chữ cái, số, _ và -</small>
+					</p>
+
+					<p>
+						<label>Tên voucher</label>
+						<input ng-model="form.name"
+							   class="w3-input w3-border"
+							   type="text"
+							   placeholder="VD: Giảm 10% cho khách hàng mới">
+					</p>
+
+					<p>
+						<label>Loại giảm giá <i class="w3-text-red">*</i></label>
+						<select ng-model="form.discountType" class="w3-select w3-border" required>
+							<option value="" selected disabled>Chọn loại giảm giá</option>
+							<option value="PERCENTAGE">Phần trăm (%)</option>
+							<option value="FIXED_AMOUNT">Số tiền cố định (VNĐ)</option>
+						</select>
+					</p>
+
+					<p>
+						<label>Giá trị giảm <i class="w3-text-red">*</i></label>
+						<input ng-model="form.discountValue"
+							   class="w3-input w3-border"
+							   type="number"
+							   min="0"
+							   step="0.01"
+							   placeholder="Nhập giá trị giảm"
+							   required>
+						<small class="w3-text-grey" ng-if="form.discountType === 'PERCENTAGE'">
+							Nhập số từ 0 đến 100
+						</small>
+					</p>
+
+					<p>
+						<label>Đơn hàng tối thiểu (VNĐ)</label>
+						<input ng-model="form.minPurchase"
+							   class="w3-input w3-border"
+							   type="number"
+							   min="0"
+							   placeholder="Không bắt buộc">
+					</p>
+
+					<p ng-if="form.discountType === 'PERCENTAGE'">
+						<label>Giảm tối đa (VNĐ)</label>
+						<input ng-model="form.maxDiscount"
+							   class="w3-input w3-border"
+							   type="number"
+							   min="0"
+							   placeholder="Không giới hạn">
+					</p>
+
+					<p>
+						<label>Ngày bắt đầu</label>
+						<input ng-model="form.startDate"
+							   class="w3-input w3-border"
+							   type="date">
+						<small class="w3-text-grey">Để trống nếu có hiệu lực ngay</small>
+					</p>
+
+					<p>
+						<label>Ngày kết thúc <i class="w3-text-red">*</i></label>
+						<input ng-model="form.endDate"
+							   class="w3-input w3-border"
+							   type="date"
+							   required>
+					</p>
+
+					<p>
+						<label>Giới hạn lượt sử dụng (tổng)</label>
+						<input ng-model="form.usageLimit"
+							   class="w3-input w3-border"
+							   type="number"
+							   min="1"
+							   placeholder="Không giới hạn">
+						<small class="w3-text-grey">Tổng số lượt tất cả users có thể dùng. Để trống nếu không giới hạn</small>
+					</p>
+
+					<p>
+						<label>Số lần tối đa mỗi user</label>
+						<input ng-model="form.maxUsagePerUser"
+							   class="w3-input w3-border"
+							   type="number"
+							   min="1"
+							   placeholder="1 lần (mặc định)">
+						<small class="w3-text-grey">Số lần mỗi user được dùng voucher này. Để trống hoặc 1 = mỗi user chỉ dùng được 1 lần</small>
+					</p>
+
+					<p>
+						<label>Trạng thái <i class="w3-text-red">*</i></label>
+						<select ng-model="form.status" class="w3-select w3-border" required>
+							<option ng-value="true">Hoạt động</option>
+							<option ng-value="false">Tắt</option>
+						</select>
+					</p>
+
+					<div class="w3-bar" style="margin-top: 20px;">
+						<button type="button"
+								ng-click="create()"
+								class="w3-button w3-green"
+								ng-if="!form.id">
+							<i class="fa-solid fa-save"></i> Tạo voucher
+						</button>
+						<button type="button"
+								ng-click="update()"
+								class="w3-button w3-blue"
+								ng-if="form.id">
+							<i class="fa-solid fa-save"></i> Cập nhật
+						</button>
+						<button type="button"
+								ng-click="reset()"
+								class="w3-button w3-grey">
+							<i class="fa-solid fa-rotate"></i> Đặt lại
+						</button>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Detail Modal -->
+	<div id="detail-modal" class="w3-modal">
+		<div class="w3-modal-content w3-animate-zoom detail-modal">
+			<div class="detail-modal-header">
+				<h3><i class="fa-solid fa-ticket"></i> Chi tiết Voucher</h3>
+				<button class="detail-close-btn" ng-click="closeDetailModal()">
+					<i class="fa-solid fa-times"></i>
+				</button>
+			</div>
+			<div class="detail-modal-body">
+				<div class="detail-row">
+					<div class="detail-label">Mã voucher:</div>
+					<div class="detail-value"><strong>{{detailItem.code}}</strong></div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Tên voucher:</div>
+					<div class="detail-value">{{detailItem.name || '-'}}</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Loại giảm giá:</div>
+					<div class="detail-value">
+						<span ng-if="detailItem.discountType === 'PERCENTAGE'">
+							<i class="fa-solid fa-percent"></i> Phần trăm
+						</span>
+						<span ng-if="detailItem.discountType === 'FIXED_AMOUNT'">
+							<i class="fa-solid fa-money-bill"></i> Số tiền cố định
+						</span>
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Giá trị giảm:</div>
+					<div class="detail-value">
+						<strong class="detail-highlight">
+							{{detailItem.discountValue | number:0}}
+							<span ng-if="detailItem.discountType === 'PERCENTAGE'">%</span>
+							<span ng-if="detailItem.discountType === 'FIXED_AMOUNT'">₫</span>
+						</strong>
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Đơn hàng tối thiểu:</div>
+					<div class="detail-value">
+						{{detailItem.minPurchase ? (detailItem.minPurchase | number:0) + ' ₫' : 'Không yêu cầu'}}
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Giảm giá tối đa:</div>
+					<div class="detail-value">
+						{{detailItem.maxDiscount ? (detailItem.maxDiscount | number:0) + ' ₫' : 'Không giới hạn'}}
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Ngày bắt đầu:</div>
+					<div class="detail-value">
+						<i class="fa-solid fa-calendar-day"></i>
+						{{detailItem.startDate | date:'dd/MM/yyyy' || 'Có hiệu lực ngay'}}
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Ngày kết thúc:</div>
+					<div class="detail-value">
+						<i class="fa-solid fa-calendar-xmark"></i>
+						{{detailItem.endDate | date:'dd/MM/yyyy'}}
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Giới hạn sử dụng:</div>
+					<div class="detail-value">
+						{{detailItem.usageLimit || 'Không giới hạn'}}
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Giới hạn/người:</div>
+					<div class="detail-value">
+						{{detailItem.maxUsagePerUser || 'Không giới hạn'}}
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Đã sử dụng:</div>
+					<div class="detail-value">
+						<strong>{{detailItem.usedCount || 0}}</strong> lần
+					</div>
+				</div>
+				<div class="detail-row">
+					<div class="detail-label">Trạng thái:</div>
+					<div class="detail-value">
+						<span class="voucher-status"
+							  ng-class="{'active': detailItem.status, 'inactive': !detailItem.status}">
+							{{detailItem.status ? 'Hoạt động' : 'Tắt'}}
+						</span>
+					</div>
+				</div>
+			</div>
+			<div class="detail-modal-footer">
+				<button class="w3-button detail-btn detail-close" ng-click="closeDetailModal()">
+					<i class="fa-solid fa-times"></i> Đóng
+				</button>
+				<button class="w3-button detail-btn detail-edit" ng-click="editFromDetail()">
+					<i class="fa-solid fa-pen-to-square"></i> Sửa
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Confirmation Modal -->
+	<div id="confirm-modal" class="w3-modal">
+		<div class="w3-animate-top confirm-modal">
+			<div class="confirm-modal-header">
+				<h3><i class="fa-solid fa-exclamation-triangle"></i> Xác nhận</h3>
+				<button class="confirm-close-btn" onclick="closeConfirmModal()">
+					<i class="fa-solid fa-times"></i>
+				</button>
+			</div>
+			<div class="confirm-modal-body">
+				<p id="confirm-message"></p>
+			</div>
+			<div class="confirm-modal-footer">
+				<button id="confirm-yes-btn" class="w3-button confirm-btn confirm-yes">
+					<i class="fa-solid fa-check"></i> Xác nhận
+				</button>
+				<button class="w3-button confirm-btn confirm-no" onclick="closeConfirmModal()">
+					<i class="fa-solid fa-times"></i> Hủy
+				</button>
+			</div>
+		</div>
+	</div>
+</section>

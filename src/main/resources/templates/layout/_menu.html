@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<meta charset="utf-8">
+</head>
+
+<body>
+	<div th:fragment="navbar">
+		<style>
+			/* Premium Ultra-Modern Navbar */
+			.glass-nav {
+				background: rgba(255, 255, 255, 0.85);
+				backdrop-filter: blur(20px);
+				-webkit-backdrop-filter: blur(20px);
+				border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+				position: fixed;
+				width: 100%;
+				top: 0;
+				z-index: 1050;
+				transition: all 0.3s ease;
+				box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+			}
+
+			.glass-nav .logo img {
+				height: 48px;
+				border-radius: 12px;
+				border: 1px solid rgba(0, 0, 0, 0.03);
+				transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+			}
+
+			.glass-nav .logo:hover img {
+				transform: scale(1.05) rotate(-2deg);
+			}
+
+			.greeting-text {
+				font-family: 'Outfit', sans-serif;
+				background: linear-gradient(135deg, #00d284, #00965e);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				font-size: 1.1rem;
+				font-weight: 800;
+			}
+
+			.nav-menu-link {
+				color: #475569;
+				font-weight: 600;
+				font-size: 0.95rem;
+				padding: 8px 16px;
+				border-radius: 12px;
+				transition: all 0.3s ease;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				text-decoration: none !important;
+			}
+
+			.nav-menu-link:hover {
+				color: #00d284;
+				background: rgba(0, 210, 132, 0.08);
+				transform: translateY(-1px);
+			}
+
+			.nav-menu-link i {
+				font-size: 1.1rem;
+			}
+
+			/* Cart Badge Enhanced */
+			.cart-pill {
+				background: linear-gradient(135deg, #ff4757, #ff6b81);
+				border: 2px solid #fff;
+				box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+				font-weight: 800;
+				font-size: 0.75rem;
+				padding: 3px 6px;
+			}
+
+			/* Login Button */
+			.btn-login-premium {
+				background: linear-gradient(135deg, #1e293b, #0f172a);
+				box-shadow: 0 4px 15px rgba(15, 23, 42, 0.2);
+				color: white !important;
+				font-weight: 600;
+				padding: 10px 24px;
+				border: none;
+				border-radius: 16px;
+				transition: all 0.3s ease;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.btn-login-premium:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 8px 25px rgba(15, 23, 42, 0.3);
+				background: linear-gradient(135deg, #0f172a, #000000);
+			}
+
+			/* Dropdown Mega Menu Effects */
+			.dropdown-home:hover .dropdown-content-home,
+			.dropdown-user:hover .dropdown-content-user {
+				opacity: 1;
+				visibility: visible;
+				transform: translateY(0) scale(1);
+			}
+
+			.dropdown-content-home,
+			.dropdown-content-user {
+				opacity: 0;
+				visibility: hidden;
+				transform: translateY(15px) scale(0.98);
+				transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+				background: rgba(255, 255, 255, 0.95);
+				backdrop-filter: blur(25px);
+				border: 1px solid rgba(0, 0, 0, 0.05);
+				border-radius: 20px;
+				box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+				padding: 10px;
+				min-width: 220px;
+				margin-top: 15px;
+			}
+
+			/* Adding invisible bridge to preserve hover */
+			.dropdown-home::after,
+			.dropdown-user::after {
+				content: '';
+				position: absolute;
+				bottom: -15px;
+				left: 0;
+				width: 100%;
+				height: 15px;
+			}
+
+			.dropdown-content-home a,
+			.dropdown-content-user a {
+				padding: 12px 18px;
+				border-radius: 12px;
+				color: #475569;
+				font-weight: 600;
+				text-decoration: none;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				transition: all 0.2s ease;
+			}
+
+			.dropdown-content-home a:hover,
+			.dropdown-content-user a:hover {
+				background: rgba(0, 210, 132, 0.08);
+				color: #00d284;
+				padding-left: 24px;
+			}
+
+			.dropdown-content-user a.text-danger:hover {
+				background: rgba(255, 71, 87, 0.08);
+				color: #ff4757 !important;
+			}
+
+			/* User Avatar */
+			.user-avatar-btn {
+				width: 45px;
+				height: 45px;
+				border-radius: 50%;
+				background: linear-gradient(135deg, #00d284, #00b46e);
+				color: white;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 1.2rem;
+				border: 3px solid #f1f5f9;
+				box-shadow: 0 4px 10px rgba(0, 210, 132, 0.3);
+				transition: all 0.3s ease;
+			}
+
+			.user-avatar-btn:hover {
+				transform: rotate(5deg) scale(1.1);
+				box-shadow: 0 8px 15px rgba(0, 210, 132, 0.4);
+			}
+		</style>
+
+		<div class="glass-nav px-3 px-md-5 py-2 d-flex align-items-center justify-content-between">
+			<!-- Logo & Greeting -->
+			<div class="logo d-flex align-items-center gap-3">
+				<a href="/"><img src="/images/logo.png" alt="Logo"></a>
+				<strong sec:authorize="isAuthenticated()" class="d-none d-lg-inline greeting-text">
+					Hi, <span th:text="${name}"></span> <i class="fa-solid fa-hand-sparkles ms-1 text-warning"></i>
+				</strong>
+			</div>
+
+			<!-- Main Navigation -->
+			<div class="menu d-flex align-items-center gap-1 gap-md-2">
+				<a href="/info" class="nav-menu-link">
+					<i class="fa-solid fa-cube text-primary"></i> <span>Giới thiệu</span>
+				</a>
+
+				<div class="dropdown-home position-relative">
+					<a href="/product/list" class="nav-menu-link">
+						<i class="fa-solid fa-bag-shopping text-warning"></i> <span>Sản Phẩm</span>
+					</a>
+					<div class="dropdown-content-home position-absolute">
+						<a th:each="c:${cates}" th:href="@{|/product/list?cid=${c.id}|}">
+							<i class="fa-solid fa-chevron-right" style="font-size: 0.8em; opacity: 0.5;"></i>
+							[[${c.name}]]
+						</a>
+					</div>
+				</div>
+
+				<a href="/vouchers" class="nav-menu-link">
+					<i class="fa-solid fa-tags text-danger"></i> <span>Kho Voucher</span>
+				</a>
+
+				<a href="/cart" class="nav-menu-link position-relative pe-3">
+					<i class="fa-solid fa-cart-shopping" style="color: #6366f1;"></i> <span>Giỏ hàng</span>
+					<span
+						class="badge rounded-pill cart-pill position-absolute top-0 start-100 translate-middle">[[${cartCount}]]</span>
+				</a>
+
+				<!-- Auth Buttons -->
+				<a sec:authorize="!isAuthenticated()" href="/login/form" class="btn-login-premium ms-3">
+					<i class="fa-regular fa-user"></i> Đăng Nhập
+				</a>
+
+				<div class="dropdown-user position-relative ms-3" sec:authorize="isAuthenticated()">
+					<div class="user-avatar-btn" style="cursor:pointer">
+						<i class="fa-solid fa-user-astronaut"></i>
+					</div>
+					<div class="dropdown-content-user position-absolute end-0">
+						<a href="/order/list"><i class="fa-solid fa-box-open text-primary"></i> Đơn hàng</a>
+						<a href="/my-profile"><i class="fa-regular fa-id-badge text-info"></i> Hồ sơ</a>
+						<a sec:authorize="hasAnyRole('STAF','DIRE')" href="/admin"><i
+								class="fa-solid fa-shield-halved text-warning"></i> Quản trị (Admin)</a>
+						<div class="border-top my-2 mx-3"></div>
+						<a href="/logout" class="text-danger"><i class="fa-solid fa-power-off"></i> Đăng xuất</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+
+</html>

@@ -1,0 +1,268 @@
+/* Custom Card Styles for Professional UI */
+.custom-card {
+  background: #fff;
+  border: none;
+}
+
+.custom-card.shadow-sm {
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Nav Tabs */
+.product-button {
+  gap: 10px;
+}
+
+.product-button .nav-btn {
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  color: #6C7293;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.product-button .nav-btn:hover {
+  color: #00d284;
+  background-color: #f8f9fa;
+  border-color: #00d284;
+  transform: translateY(-2px);
+}
+
+.product-button .nav-btn.active {
+  background-color: #00d284;
+  color: #fff;
+  border-color: #00d284;
+  box-shadow: 0 4px 12px rgba(0, 210, 132, 0.3);
+}
+
+/* Tabs toggle Logic */
+.tab-content {
+  display: none;
+  animation: fadeInTab 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.tab-content.active-tab {
+  display: block !important;
+}
+
+@keyframes fadeInTab {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Base image Upload Box */
+.image-upload-box {
+  position: relative;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.image-upload-box:hover {
+  border-color: #00d284;
+  background-color: #f0fdf4;
+}
+
+.image-upload-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+/* Dimensions for main and sub images */
+.main-img-box {
+  height: 380px;
+}
+
+.sub-img-box {
+  height: 120px;
+}
+
+.upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  color: #475569;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.image-upload-box img[src*="upload"]+.upload-overlay {
+  opacity: 1;
+  background: transparent;
+  color: #94a3b8;
+}
+
+.image-upload-box img[src*="upload"] {
+  opacity: 0.1;
+  object-fit: contain;
+  padding: 2rem;
+}
+
+.image-upload-box:hover .upload-overlay {
+  opacity: 1;
+  color: #00d284;
+}
+
+.image-upload-box:hover img:not([src*="upload"]) {
+  transform: scale(1.05);
+}
+
+/* Forms */
+.input-wrapper {
+  transition: all 0.3s ease;
+}
+
+.input-wrapper:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.input-wrapper>.form-control,
+.input-wrapper>.form-select {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.5rem;
+  transition: all 0.3s ease;
+  height: calc(3.5rem + 2px) !important;
+  padding-top: 1.625rem !important;
+  padding-bottom: 0.625rem !important;
+  line-height: 1.25 !important;
+}
+
+.input-wrapper>.form-control:focus,
+.input-wrapper>.form-select:focus {
+  box-shadow: 0 0 0 0.25rem rgba(0, 210, 132, 0.15) !important;
+  border-color: #00d284 !important;
+}
+
+/* Size inputs */
+.size-input-box {
+  width: 100px;
+  flex: 1 1 auto;
+  min-width: 85px;
+}
+
+.custom-size-input {
+  transition: all 0.2s ease;
+}
+
+.custom-size-input:focus {
+  box-shadow: inset 0 0 0 2px rgba(0, 210, 132, 0.2);
+}
+
+/* Table styling */
+.img-wrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8f9fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e9ecef;
+}
+
+.img-wrapper img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.pro-table th {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+  font-weight: 700;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.pro-table tbody tr {
+  transition: all 0.2s ease;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.pro-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.pro-table tbody tr:hover {
+  background-color: #f8f9fa !important;
+  transform: translateX(4px);
+}
+
+.bg-soft-info {
+  background-color: rgba(13, 202, 240, 0.12);
+}
+
+.bg-soft-secondary {
+  background-color: rgba(108, 117, 125, 0.12);
+}
+
+.bg-soft-danger {
+  background-color: rgba(220, 53, 69, 0.12);
+}
+
+.icon-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Button hover effects in actions */
+.action-buttons .btn {
+  transition: all 0.3s ease;
+}
+
+.action-buttons .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.custom-modal {
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}

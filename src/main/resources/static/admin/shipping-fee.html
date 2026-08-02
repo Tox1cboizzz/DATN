@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="admin-app" ng-controller="shipping-ctrl">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý phí vận chuyển</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <style>
+        /* === 1. GIAO DIỆN CHUNG & BẢNG === */
+        body { background-color: #f5f7fa; font-family: 'Segoe UI', sans-serif; }
+
+        .card-custom {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            background: #fff;
+        }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;
+        }
+        .page-title { font-weight: 700; color: #2c3e50; margin: 0; }
+
+        /* Table Design */
+        .table-custom thead th {
+            background-color: #f8f9fa; color: #6c757d; font-weight: 600;
+            border-bottom: 2px solid #e9ecef; text-transform: uppercase;
+            font-size: 0.8rem; padding: 15px; letter-spacing: 0.5px;
+        }
+        .table-custom tbody td {
+            vertical-align: middle; padding: 15px; color: #344767; font-size: 0.95rem;
+        }
+        .location-icon {
+            width: 40px; height: 40px; background: #e3f2fd; color: #0d6efd;
+            border-radius: 10px; display: inline-flex; align-items: center;
+            justify-content: center; margin-right: 12px; font-size: 1.1rem;
+        }
+        .price-text { font-weight: 700; color: #2c3e50; }
+        .price-free {
+            color: #198754; font-weight: 600; background: #e8f5e9;
+            padding: 5px 10px; border-radius: 6px; font-size: 0.85rem;
+        }
+        .status-badge {
+            padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 0.75rem;
+        }
+        .status-active { background: #d1e7dd; color: #0f5132; }
+        .status-inactive { background: #f8d7da; color: #842029; }
+
+        /* Search Box */
+        .search-box { position: relative; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        .search-box input { padding-left: 40px; border-radius: 25px; height: 45px; border: 1px solid #e0e0e0; }
+        .search-box input:focus { box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); border-color: #0d6efd; }
+
+        /* === 2. CSS CHO MODAL (QUAN TRỌNG) === */
+
+        /* Khung Modal: Bo tròn to, đổ bóng sâu */
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* Header: Màu xanh nổi bật */
+        .modal-header {
+            background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+            color: white;
+            padding: 20px 30px;
+            border-bottom: none;
+        }
+        .modal-title { font-weight: 700; letter-spacing: 0.5px; }
+        .btn-close-white { filter: brightness(0) invert(1); opacity: 0.8; }
+        .btn-close-white:hover { opacity: 1; }
+
+        /* Body: Nền xám nhạt để nổi input */
+        .modal-body {
+            background-color: #f8f9fa;
+            padding: 30px;
+        }
+
+        /* Card con bên trong modal (gom nhóm input) */
+        .modal-body .card {
+            border: 1px solid #e9ecef;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border-radius: 12px;
+            background-color: #fff;
+            margin-bottom: 20px;
+        }
+        .modal-body .card-body { padding: 20px; }
+        .form-label-group-title {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
+            color: #adb5bd; font-weight: 700; margin-bottom: 15px;
+        }
+
+        /* Floating Labels (Input đẹp) */
+        .form-floating > .form-control,
+        .form-floating > .form-select {
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            height: 58px;
+            background-color: #fff;
+        }
+        .form-floating > .form-control:focus,
+        .form-floating > .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        }
+        .form-floating > label { padding-left: 15px; color: #6c757d; }
+
+        /* Nút Switch to */
+        .form-switch .form-check-input {
+            width: 3.5em; height: 1.75em; cursor: pointer; margin-top: 0;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba%280, 0, 0, 0.25%29'/%3e%3c/svg%3e");
+        }
+        .form-switch .form-check-input:checked {
+            background-color: #198754; border-color: #198754;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+        }
+
+        /* Footer */
+        .modal-footer {
+            background-color: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 20px 30px;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .btn-modal-save {
+            padding: 10px 25px; font-weight: 600; border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+        }
+        .btn-modal-close {
+            padding: 10px 20px; font-weight: 600; border-radius: 8px;
+            background: #f1f3f5; border: none; color: #495057;
+        }
+        .btn-modal-close:hover { background: #e9ecef; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid mt-4">
+
+    <div class="page-header">
+        <div>
+            <h3 class="page-title"><i class="fa-solid fa-truck-fast text-primary me-2"></i>Quản lý phí vận chuyển</h3>
+            <p class="text-muted mb-0 small">Cấu hình giá cước giao hàng theo khu vực</p>
+        </div>
+        <div>
+            <button class="btn btn-primary shadow-sm px-4 py-2 fw-bold" data-bs-toggle="modal" data-bs-target="#editModal" ng-click="newFee()">
+                <i class="fa-solid fa-plus me-2"></i> Thêm quy tắc
+            </button>
+        </div>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-body p-4">
+
+            <div class="row mb-4">
+                <div class="col-md-5 col-lg-4">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" class="form-control" ng-model="searchText" placeholder="Tìm kiếm tỉnh thành, quận huyện...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th width="5%">#</th>
+                        <th width="30%">Khu vực áp dụng</th>
+                        <th>Phí vận chuyển</th>
+                        <th>Miễn phí từ</th>
+                        <th>Trạng thái</th>
+                        <th width="15%" class="text-center">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-repeat="f in fees | filter:searchText track by f.id">
+                        <td>{{$index + 1}}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="location-icon">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{f.province}}</div>
+                                    <div class="text-muted small" ng-if="f.district">
+                                        <i class="fa-solid fa-arrow-turn-up fa-rotate-90 ms-1 me-1"></i> {{f.district}}
+                                    </div>
+                                    <div class="text-primary small fst-italic" ng-if="!f.district">Toàn tỉnh/thành</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="price-text">{{f.fee | number:0}} ₫</span>
+                        </td>
+                        <td>
+                            <span ng-if="f.freeShipFrom > 0" class="price-free">
+                                <i class="fa-solid fa-gift me-1"></i> > {{f.freeShipFrom | number:0}} ₫
+                            </span>
+                            <span ng-if="!f.freeShipFrom" class="text-muted small" style="opacity: 0.5;">—</span>
+                        </td>
+                        <td>
+                            <span class="status-badge" ng-class="f.isActive ? 'status-active' : 'status-inactive'">
+                                <i class="fa-solid" ng-class="f.isActive ? 'fa-circle-check' : 'fa-circle-xmark'"></i>
+                                {{f.isActive ? 'Hoạt động' : 'Đã tắt'}}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-outline-primary btn-sm me-1" data-bs-toggle="modal" data-bs-target="#editModal" ng-click="edit(f)" title="Sửa">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" ng-click="remove(f.id)" confirm="Xóa quy tắc này?" title="Xóa">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr ng-if="(fees | filter:searchText).length === 0">
+                        <td colspan="6" class="text-center py-5">
+                            <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="80" class="mb-3 opacity-25">
+                            <p class="text-muted fw-bold">Không tìm thấy dữ liệu nào.</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fa-solid me-2" ng-class="form.id ? 'fa-pen-to-square' : 'fa-circle-plus'"></i>
+                    {{form.id ? 'Cập nhật phí vận chuyển' : 'Thêm quy tắc vận chuyển mới'}}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form name="feeForm">
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="form-label-group-title">1. Khu vực áp dụng</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select class="form-select" id="provinceSelect" ng-model="form.province" required>
+                                            <option value="" disabled selected>Chọn tỉnh thành...</option>
+                                            <option ng-repeat="p in provinces" value="{{p}}">{{p}}</option>
+                                        </select>
+                                        <label for="provinceSelect">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="districtInput" ng-model="form.district" placeholder="Nhập quận huyện">
+                                        <label for="districtInput">Quận / Huyện (Bỏ trống = Toàn tỉnh)</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-0">
+                        <div class="card-body">
+                            <div class="form-label-group-title">2. Cấu hình chi phí</div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" class="form-control fw-bold text-primary fs-5" id="feeInput" ng-model="form.fee" min="0" required placeholder="0">
+                                        <label for="feeInput">Phí Ship (VNĐ) <span class="text-danger">*</span></label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="number" class="form-control" id="freeShipInput" ng-model="form.freeShipFrom" min="0" placeholder="0">
+                                        <label for="freeShipInput">Miễn phí ship cho đơn từ (VNĐ)</label>
+                                    </div>
+                                    <div class="form-text mt-1 text-muted small"><i class="fa-solid fa-circle-info"></i> Nhập 0 nếu không áp dụng.</div>
+                                </div>
+
+                                <div class="col-12 mt-3">
+                                    <div class="d-flex align-items-center p-3 bg-light border rounded-3">
+                                        <div class="form-check form-switch d-flex align-items-center gap-3 w-100 mb-0">
+                                            <input class="form-check-input" type="checkbox" id="activeSwitch" ng-model="form.isActive">
+                                            <label class="form-check-label fw-bold user-select-none cursor-pointer" for="activeSwitch" style="cursor: pointer;">
+                                                {{form.isActive ? 'Đang kích hoạt (Cho phép áp dụng)' : 'Tắt quy tắc này'}}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modal-close" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary btn-modal-save" ng-click="save()" ng-disabled="feeForm.$invalid">
+                    <i class="fa-solid fa-floppy-disk me-2"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

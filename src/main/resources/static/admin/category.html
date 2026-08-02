@@ -1,0 +1,41 @@
+<section class="w3-animate-opacity" id="category-section">
+	<form class="w3-container form-add-category">
+		<input ng-model="form.name" class="category-name" type="text" placeholder="Nhập tên danh mục..." required />
+		<button ng-click="create()" class="category-button">Tạo</button>
+		<button ng-click="reset()" class="category-button">Đặt lại</button>
+	</form>
+	<div class="category-section">
+		<div class="admin-category-card" ng-repeat="item in pager.items">
+			<div class="card-body">
+				<strong>{{item[1]}} sản phẩm</strong>
+			</div>
+			<div class="card-footer">
+				<strong>{{item[0].name}}</strong>
+				<span>
+					<i class="fa-solid fa-arrow-right"></i>
+					<i ng-click="openDeleteModal(item[0])" class="fa-solid fa-trash w3-margin-left" style="cursor: pointer;"></i>
+				</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="w3-center category-navigator">
+		<div class="w3-bar">
+			<button class="w3-bar-item" ng-click="pager.first()"><i class="fa-solid fa-backward-step"></i></button>
+			<button class="w3-bar-item" ng-click="pager.prev()"><i class="fa-solid fa-backward-fast"></i></button>
+			<button class="w3-bar-item">{{pager.page+1}} / {{pager.count}}</button>
+			<button class="w3-bar-item" ng-click="pager.next()"><i class="fa-solid fa-forward-fast"></i></button>
+			<button class="w3-bar-item" ng-click="pager.last()"><i class="fa-solid fa-forward-step"></i></button>
+		</div>
+	</div>
+
+	<!-- Modal xác nhận xóa -->
+	<div id="confirm" class="w3-modal">
+		<div class="w3-animate-top confirm-modal">
+			<i class="fa fa-remove w3-right cancel-delete-btn" ng-click="closeDeleteModal()" style="cursor: pointer;"></i>
+			<p>Bạn có chắc chắn muốn xóa danh mục "{{form.name}}"?</p>
+			<button ng-click="delete()" class="w3-button w3-red w3-margin-bottom cancel-delete-btn">Xóa</button>
+			<button ng-click="closeDeleteModal()" class="w3-button common-button w3-margin-bottom cancel-delete-btn">Hủy</button>
+		</div>
+	</div>
+</section>

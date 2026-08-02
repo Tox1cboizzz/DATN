@@ -1,0 +1,87 @@
+package com.app.dao;
+
+import java.util.List;
+
+import com.app.dto.ProductTableDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.app.entity.Category;
+import com.app.entity.Product;
+import com.app.entity.ProductSize;
+import org.springframework.transaction.annotation.Transactional;
+
+@Repository
+public interface ProductDAO extends JpaRepository<Product, Integer> {
+        List<Product> findTop8ByOrderByCreateDateDesc();
+
+        @Query("SELECT p FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
+                        "GROUP BY p ORDER BY SUM(od.quantity) DESC")
+        List<Product> findBestSellingProducts();
+
+        @Query("SELECT p FROM Product p WHERE p.price BETWEEN ?1 AND ?2")
+        Page<Product> findByPriceRange(Double fromPrice, Double toPrice, Pageable pageable);
+
+        @Query("SELECT p FROM Product p WHERE p.price BETWEEN ?1 AND ?2 AND p.category.id IN ?3")
+        Page<Product> findByPriceRangeAndCategoryIds(Double fromPrice, Double toPrice, List<Integer> categoryIds,
+                        Pageable pageable);
+
+        Long countByCategoryId(Integer categoryId);
+
+        Page<Product> findByCategoryId(Integer categoryId, Pageable pageable);
+
+        @Query(value = "select p from Product p where p.name like ?1")
+        Page<Product> findByName(String name, Pageable pageable);
+
+        Page<Product> findByPriceBetween(double minPrice, double maxPrice, Pageable pageable);
+
+        Page<Product> findByPriceBetweenAndCategoryIn(double minPrice, double maxPrice, List<Category> categories,
+                        Pageable pageable);
+
+        @Query("SELECT p.category.id, p.category.name, COUNT(p) FROM Product p GROUP BY p.category.id, p.category.name")
+        List<Object[]> countProductsByCategory();
+
+        @Query("SELECT ps FROM ProductSize ps WHERE ps.product.id = ?1")
+        List<ProductSize> findSizesByProductId(Integer productId);
+
+        @Query("""
+                            SELECT
+                                p.id AS id,
+                                p.image AS image,
+                                p.image1 AS image1,
+                                p.image2 AS image2,
+                                p.image3 AS image3,
+                                COALESCE(SUM(ps.quantity), 0) AS totalQuantity,
+                                p.name AS name,
+                                b.name AS brandName,
+                                b.id AS brandId,
+                                c.name AS colorName,
+                                c.id AS colorId,
+                                cat.name AS categoryName,
+                                cat.id AS categoryId,
+                                COALESCE(MIN(NULLIF(ps.price, 0.0)), p.price, 0.0) AS price,
+                                p.discountRate AS discountRate,
+                                p.description AS description,
+                                p.available AS available,
+                                p.createDate AS createDate
+                            FROM Product p
+                            LEFT JOIN p.productSizes ps
+                            LEFT JOIN p.brand b
+                            LEFT JOIN p.color c
+                            LEFT JOIN p.category cat
+                            GROUP BY
+                                p.id, p.image, p.image1, p.image2, p.image3, p.name,
+                                b.name, b.id, c.name, c.id, cat.name, cat.id,
+                                p.price, p.discountRate, p.description, p.available, p.createDate
+                        """)
+        Page<ProductTableDTO> findAllForTable(Pageable pageable);
+
+        @org.springframework.data.jpa.repository.Modifying
+        @org.springframework.transaction.annotation.Transactional
+        @Query("UPDATE Product p SET p.discountRate = :rate")
+        void updateGlobalDiscount(@org.springframework.data.repository.query.Param("rate") java.math.BigDecimal rate);
+
+}

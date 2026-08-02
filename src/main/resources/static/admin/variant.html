@@ -1,0 +1,199 @@
+<style>
+    /* CSS cho Quản lý Biến thể độc lập */
+    .variant-grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .variant-product-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+
+    .variant-product-card:hover {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+    }
+
+    .variant-product-img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-bottom: 10px;
+    }
+
+    .variant-product-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Bảng Biến thể */
+    .variant-table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+</style>
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6 mb-3 mb-md-0">
+        <h4 class="card-title mb-0 fw-bold pb-2" style="border-bottom: 3px solid #00B156; display: inline-block;">
+            <i class="fa-solid fa-shapes me-2 text-primary"></i> Quản Lý Biến Thể Sản Phẩm
+        </h4>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 bg-white" style="animation: slideUp 0.4s ease-out;">
+    <div class="card-body p-4">
+
+        <!-- MÀN HÌNH 1: CHỌN SẢN PHẨM -->
+        <div ng-if="!selectedProduct">
+            <h5 class="mb-3 text-secondary">Chọn sản phẩm để quản lý biến thể:</h5>
+            <div class="input-group mb-4" style="max-width: 400px;">
+                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-search"></i></span>
+                <input class="form-control border-start-0 ps-0" placeholder="Tìm tên sản phẩm..." ng-model="searchText">
+            </div>
+
+            <div class="variant-grid-container">
+                <div class="variant-product-card" ng-repeat="item in items | filter:searchText"
+                    ng-click="selectProduct(item)">
+                    <img ng-src="/images/{{item.image}}" class="variant-product-img" loading="lazy"
+                        onerror="this.src='/images/upload.png'">
+                    <div class="variant-product-name">{{item.name}}</div>
+                </div>
+            </div>
+
+            <div ng-if="(items | filter:searchText).length === 0" class="text-center py-5 text-muted">
+                <i class="fa-solid fa-box-open fs-1 mb-3 bg-light rounded-circle p-4"></i>
+                <p>Không tìm thấy sản phẩm nào</p>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH 2: DANH SÁCH BIẾN THỂ -->
+        <div ng-if="selectedProduct">
+            <div class="variant-table-header">
+                <button class="btn btn-outline-secondary btn-sm" ng-click="backToList()">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại
+                </button>
+                <h5 class="mb-0 fw-bold">Biến thể của: <span class="text-primary">{{selectedProduct.name}}</span></h5>
+                <button class="btn btn-success btn-sm" ng-click="openVariantModal()">
+                    <i class="fa-solid fa-plus"></i> Thêm biến thể mới
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light text-secondary" style="font-size: 0.85rem;">
+                        <tr>
+                            <th>KÍCH THƯỚC (SIZE)</th>
+                            <th>MÀU SẮC</th>
+                            <th>GIÁ BÁN</th>
+                            <th>TỒN KHO</th>
+                            <th class="text-center">HÀNH ĐỘNG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="v in variants">
+                            <td class="fw-bold">{{v.size}}</td>
+                            <td>
+                                <span class="badge"
+                                    style="background-color: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;">
+                                    {{v.color.name || 'Mặc định'}}
+                                </span>
+                            </td>
+                            <td class="text-danger fw-bold">{{v.price | currency:"":0}} ₫</td>
+                            <td>
+                                <span class="badge bg-success" ng-if="v.quantity > 0">{{v.quantity}} sản phẩm</span>
+                                <span class="badge bg-danger" ng-if="v.quantity <= 0">Hết hàng</span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary me-2" ng-click="openVariantModal(v)">
+                                    <i class="fa-solid fa-pen"></i> Sửa
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" ng-click="deleteVariant(v.id)">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr ng-if="variants.length === 0">
+                            <td colspan="5" class="text-center py-4 text-muted">Sản phẩm này chưa có biến thể nào.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa Biến Thể -->
+<div class="modal custom-modal show" tabindex="-1" ng-if="showModal"
+    ng-style="{'display': 'block', 'background': 'rgba(0,0,0,0.5)'}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #00B156, #009647);">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-shapes"></i> {{isEdit ? 'Sửa Biến Thể' : 'Thêm
+                    Biến Thể Mới'}}</h5>
+                <button type="button" class="btn-close btn-close-white" ng-click="closeVariantModal()"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Kích
+                            thước (Size) <span class="text-danger">*</span></label>
+                        <select class="form-select" ng-model="form.size" required>
+                            <option value="">-- Chọn size --</option>
+                            <option value="XS">XS</option>
+                            <option value="S">S</option>
+                            <option value="M">M</option>
+                            <option value="L">L</option>
+                            <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Màu
+                            sắc <span class="text-danger">*</span></label>
+                        <select class="form-select" ng-model="form.color.id"
+                            ng-options="c.id as c.name for c in colors">
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Giá
+                            bán (₫) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" ng-model="form.price" min="0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Tồn
+                            kho <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" ng-model="form.quantity" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-top-0 pt-0 pb-4 px-4 justify-content-end">
+                <button type="button" class="btn btn-light px-4 rounded-3 text-secondary fw-semibold border"
+                    ng-click="closeVariantModal()">Hủy</button>
+                <button type="button" class="btn btn-success px-4 rounded-3 fw-semibold shadow-sm"
+                    ng-click="saveVariant()">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Lưu Biến Thể
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

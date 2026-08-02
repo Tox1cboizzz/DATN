@@ -1,0 +1,1 @@
+ALTER TABLE Orderdetails ALTER COLUMN size NVARCHAR(255);

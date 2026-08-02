@@ -1,0 +1,117 @@
+
+/* Enhance filter section for consistency */
+.box-left {
+  background: linear-gradient(to bottom, #ffffff, #f9fafb);
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 2rem;
+  transition: box-shadow 0.3s ease;
+}
+
+.box-left:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.filter-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #222;
+  padding: 0.8rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: color 0.3s ease;
+}
+
+.filter-title:hover {
+  color: #ff6b4a;
+}
+
+.filter-title i {
+  transition: transform 0.3s ease;
+}
+
+.filter-title:hover i {
+  transform: rotate(180deg);
+}
+
+.search-button {
+  width: 100%;
+  background: linear-gradient(to right, #ff8c69, #ff6b4a);
+  color: #fff;
+  border: none;
+  padding: 0.9rem;
+  border-radius: 6px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  transition: all 0.3s ease;
+}
+
+.search-button:hover {
+  background: linear-gradient(to right, #ff6b4a, #ff4a2a);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(255, 107, 74, 0.3);
+}
+.range-price-content {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.price-label {
+  background: linear-gradient(to right, #ff8c69, #ff6b4a);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 500;
+  min-width: 80px;
+  text-align: center;
+}
+
+/* Tùy chỉnh noUiSlider */
+.noUi-target {
+  height: 10px;
+  background: #e9ecef;
+  border: none;
+  border-radius: 5px;
+  margin: 10px 0;
+  box-shadow: none;
+}
+
+.noUi-handle {
+  width: 22px !important;
+  height: 22px !important;
+  background: linear-gradient(to right, #ff8c69, #ff6b4a) !important;
+  border: none !important;
+  border-radius: 50% !important;
+  top: -5px !important;
+  left: -5px !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 0.2s ease !important;
+}
+
+.noUi-handle:hover,
+.noUi-handle:focus {
+  transform: scale(1.2);
+}
+
+.noUi-connect {
+  background: linear-gradient(to right, #ff8c69, #ff6b4a);
+  border-radius: 5px;
+}
+
+.noUi-handle::before,
+.noUi-handle::after {
+  display: none; /* Ẩn các phần tử mặc định của noUiSlider */
+}

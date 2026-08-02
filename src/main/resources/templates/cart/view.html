@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{/layout/layout.html :: dynamic(~{::title},~{::body})}">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Giỏ Hàng của tôi</title>
+</head>
+
+<body class="bg-light">
+
+	<style>
+		/* Breadcrumb */
+		.breadcrumb-custom a {
+			color: #6c757d;
+			text-decoration: none;
+			transition: 0.2s;
+		}
+
+		.breadcrumb-custom a:hover {
+			color: #0d6efd;
+		}
+
+		.breadcrumb-custom .active {
+			color: #212529;
+			font-weight: 600;
+		}
+
+		/* Cart Items */
+		.cart-item-card {
+			background: #fff;
+			border-radius: 10px;
+			padding: 20px;
+			margin-bottom: 15px;
+			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+			border: 1px solid #f0f0f0;
+			transition: all 0.3s;
+		}
+
+		.cart-item-card:hover {
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+		}
+
+		.cart-img {
+			width: 100px;
+			height: 100px;
+			object-fit: cover;
+			border-radius: 8px;
+			border: 1px solid #eee;
+		}
+
+		.item-title a {
+			color: #333;
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 1.1rem;
+		}
+
+		.item-title a:hover {
+			color: #0d6efd;
+		}
+
+		.item-meta {
+			font-size: 0.9rem;
+			color: #777;
+		}
+
+		.item-price {
+			color: #ee4d2d;
+			font-weight: 700;
+			font-size: 1.1rem;
+		}
+
+		/* Quantity Input Group */
+		.qty-container {
+			display: flex;
+			align-items: center;
+			max-width: 120px;
+			border: 1px solid #ddd;
+			border-radius: 5px;
+			overflow: hidden;
+		}
+
+		.qty-btn {
+			background: #f8f9fa;
+			border: none;
+			width: 30px;
+			height: 32px;
+			font-weight: bold;
+			color: #555;
+			cursor: pointer;
+		}
+
+		.qty-btn:hover {
+			background: #e9ecef;
+		}
+
+		.qty-input {
+			width: 40px;
+			border: none;
+			text-align: center;
+			height: 32px;
+			font-size: 0.95rem;
+			outline: none;
+		}
+
+		/* Ẩn nút mũi tên mặc định của input number */
+		.qty-input::-webkit-outer-spin-button,
+		.qty-input::-webkit-inner-spin-button {
+			-webkit-appearance: none;
+			margin: 0;
+		}
+
+		/* Summary Card (Right Side) */
+		.summary-card {
+			background: #fff;
+			border-radius: 10px;
+			padding: 25px;
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+			position: sticky;
+			top: 80px;
+			/* Dính khi cuộn */
+		}
+
+		.section-title {
+			font-weight: 700;
+			margin-bottom: 20px;
+			padding-bottom: 10px;
+			border-bottom: 2px solid #f0f0f0;
+		}
+
+		/* Payment Methods */
+		.payment-method-label {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 12px 15px;
+			border: 1px solid #ddd;
+			border-radius: 8px;
+			cursor: pointer;
+			margin-bottom: 10px;
+			transition: 0.2s;
+		}
+
+		.payment-method-label:hover {
+			background: #f9f9f9;
+		}
+
+		.btn-check:checked+.payment-method-label {
+			border-color: #0d6efd;
+			background-color: #e7f1ff;
+			color: #0d6efd;
+		}
+
+		/* Bank Icons */
+		.bank-options img {
+			height: 40px;
+			border: 1px solid #eee;
+			border-radius: 4px;
+			padding: 2px;
+			transition: 0.2s;
+			cursor: pointer;
+			opacity: 0.6;
+		}
+
+		.bank-options input:checked+label img {
+			border-color: #0d6efd;
+			box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+			opacity: 1;
+		}
+
+		/* Total Section */
+		.summary-row {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 10px;
+			color: #555;
+		}
+
+		.total-price {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #ee4d2d;
+		}
+
+		.btn-checkout {
+			background: #ee4d2d;
+			color: white;
+			font-weight: 700;
+			padding: 12px;
+			border-radius: 6px;
+			width: 100%;
+			border: none;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.btn-checkout:hover {
+			background: #d73211;
+			color: white;
+		}
+	</style>
+
+	<div id="flash-message" th:if="${message}" class="alert alert-success shadow-lg fade show" role="alert"
+		style="position: fixed; top: 100px; right: 20px; z-index: 9999; border-radius: 8px;">
+		<i class="fa-solid fa-check-circle me-2"></i> <span th:text="${message}"></span>
+	</div>
+
+	<div class="container py-4">
+		<nav aria-label="breadcrumb" class="mb-4">
+			<ol class="breadcrumb breadcrumb-custom">
+				<li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+				<li class="breadcrumb-item"><a href="/product/list">Sản phẩm</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+			</ol>
+		</nav>
+
+		<div th:if="${cartItems == null or cartItems.isEmpty()}" class="text-center py-5 bg-white rounded shadow-sm">
+			<img src="https://cdn-icons-png.flaticon.com/512/11329/11329060.png" alt="Empty Cart"
+				style="width: 150px; opacity: 0.7;">
+			<h4 class="mt-4 text-muted">Giỏ hàng của bạn đang trống</h4>
+			<p class="text-muted mb-4">Hãy chọn thêm sản phẩm để mua sắm nhé!</p>
+			<a href="/product/list" class="btn btn-primary px-4 py-2">Tiếp tục mua sắm</a>
+		</div>
+
+		<div class="row g-4" th:if="${cartItems != null and not cartItems.isEmpty()}">
+
+			<div class="col-lg-8">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="fw-bold m-0">Giỏ hàng ([[${cartItems.size()}]] sản phẩm)</h5>
+					<form th:action="@{/cart/clear}" method="post"
+						onsubmit="return confirm('Bạn có chắc muốn xóa hết giỏ hàng?');">
+						<button type="submit" class="btn btn-sm btn-outline-danger border-0">
+							<i class="fa-solid fa-trash-can"></i> Xóa tất cả
+						</button>
+					</form>
+				</div>
+
+				<div th:each="item : ${cartItems}" class="cart-item-card row align-items-center g-3 mx-0">
+					<div class="col-3 col-md-2 text-center">
+						<img th:src="@{|/images/${item.product.image}|}" th:if="${item.product.image != null}"
+							class="cart-img" alt="Product">
+					</div>
+
+					<div class="col-9 col-md-4">
+						<div class="item-title mb-1">
+							<a th:href="@{|/product/${item.product.id}|}" th:text="${item.product.name}">Tên sản
+								phẩm</a>
+						</div>
+						<div class="item-meta mb-2">
+							<span class="badge bg-light text-dark border me-2">Size: [[${item.size.size}]]</span>
+							<span class="text-muted small">Kho: [[${item.size.quantity}]]</span>
+						</div>
+						<div class="d-md-none">
+							<form th:action="@{/cart/remove}" method="post" class="d-inline">
+								<input type="hidden" name="productId" th:value="${item.product.id}">
+								<input type="hidden" name="sizeId" th:value="${item.size.id}">
+								<button type="submit" class="btn btn-sm text-danger p-0">Xóa</button>
+							</form>
+						</div>
+					</div>
+
+					<div class="col-4 col-md-2 text-md-center mt-3 mt-md-0">
+						<div th:if="${item.product.discountRate > 0}">
+							<div class="item-price">
+								[[${#numbers.formatDecimal((item.size.price != null ? item.size.price :
+								item.product.price) * (1 - item.product.discountRate) * item.quantity, 0, 'COMMA', 0,
+								'POINT')}]] ₫
+							</div>
+							<small class="text-muted text-decoration-line-through">
+								[[${#numbers.formatDecimal((item.size.price != null ? item.size.price :
+								item.product.price) * item.quantity, 0, 'COMMA', 0, 'POINT')}]] ₫
+							</small>
+						</div>
+
+						<div th:unless="${item.product.discountRate > 0}">
+							<div class="item-price">
+								[[${#numbers.formatDecimal((item.size.price != null ? item.size.price :
+								item.product.price) * item.quantity, 0, 'COMMA', 0, 'POINT')}]] ₫
+							</div>
+						</div>
+					</div>
+
+					<div class="col-4 col-md-3 mt-3 mt-md-0 d-flex justify-content-center">
+						<form th:action="@{/cart/update}" method="post" class="d-flex align-items-center">
+							<input type="hidden" name="productId" th:value="${item.product.id}">
+							<input type="hidden" name="sizeId" th:value="${item.size.id}">
+							<input type="hidden" name="size" th:value="${item.size.size}">
+
+							<div class="qty-container">
+								<button type="button" class="qty-btn" onclick="updateQty(this, -1)">-</button>
+								<input type="number" name="quantity" th:value="${item.quantity}" class="qty-input"
+									min="1" th:max="${item.size.quantity}" readonly>
+								<button type="button" class="qty-btn" onclick="updateQty(this, 1)">+</button>
+							</div>
+
+							<button type="submit" class="btn-update-hidden" style="display:none;"></button>
+						</form>
+					</div>
+
+					<div class="col-4 col-md-1 text-end mt-3 mt-md-0 d-none d-md-block">
+						<form th:action="@{/cart/remove}" method="post">
+							<input type="hidden" name="productId" th:value="${item.product.id}">
+							<input type="hidden" name="sizeId" th:value="${item.size.id}">
+							<button type="submit" class="btn btn-light text-danger btn-sm rounded-circle" title="Xóa">
+								<i class="fa-solid fa-xmark"></i>
+							</button>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-4">
+				<form th:action="@{/cart/checkout}" method="post" id="checkoutForm">
+					<input type="hidden" name="username" id="username" th:value="${username}">
+
+					<div class="summary-card">
+						<h5 class="section-title">Thông tin nhận hàng</h5>
+
+						<div class="mb-3">
+							<label class="form-label small fw-bold text-muted">Số điện thoại</label>
+							<input type="text" class="form-control" name="phoneNumber" th:value="${phone}" required
+								placeholder="Nhập số điện thoại">
+						</div>
+
+						<div class="row g-2 mb-3">
+							<div class="col-4 overview-container min-height-auto">
+								<label class="form-label small fw-bold text-muted">Tỉnh/Thành phố</label>
+								<select class="form-select" id="province" required onchange="loadDistricts()">
+									<option value="">Chọn Tỉnh / Thành phố</option>
+								</select>
+							</div>
+							<div class="col-4">
+								<label class="form-label small fw-bold text-muted">Quận/Huyện</label>
+								<select class="form-select" id="district" required onchange="loadWards()">
+									<option value="">Chọn Quận/Huyện</option>
+								</select>
+							</div>
+							<div class="col-4">
+								<label class="form-label small fw-bold text-muted">Phường/Xã</label>
+								<select class="form-select" id="ward" required onchange="calculateAll()">
+									<option value="">Chọn Phường/Xã</option>
+								</select>
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label small fw-bold text-muted">Địa chỉ cụ thể</label>
+							<input type="text" class="form-control" name="address" th:value="${address}" required
+								placeholder="Số nhà, tên đường...">
+						</div>
+
+						<h5 class="section-title mt-4">Voucher</h5>
+						<div class="input-group mb-2">
+							<span class="input-group-text bg-white text-danger"><i
+									class="fa-solid fa-ticket"></i></span>
+							<input type="text" class="form-control" id="voucher-code" placeholder="Nhập mã giảm giá">
+							<button class="btn btn-outline-secondary" type="button" id="apply-voucher-btn"
+								onclick="applyVoucher()">Áp dụng</button>
+							<button class="btn btn-outline-danger" type="button" id="voucher-remove-btn"
+								onclick="removeVoucher()" style="display:none;"><i
+									class="fa-solid fa-xmark"></i></button>
+						</div>
+						<small id="voucher-message" class="d-block mb-2"></small>
+						<div id="voucher-info" class="alert alert-success py-1 px-2 d-none small">
+							<span id="voucher-name"></span>
+						</div>
+
+						<h5 class="section-title mt-4">Phương thức thanh toán</h5>
+
+						<div>
+							<input type="radio" class="btn-check" name="paymentMethod" id="pay-cod" value="COD" checked
+								onchange="toggleBank(false)">
+							<label class="payment-method-label" for="pay-cod">
+								<span><i class="fa-solid fa-money-bill-wave me-2 text-success"></i> Thanh toán khi nhận
+									hàng</span>
+								<i class="fa-regular fa-circle-check"></i>
+							</label>
+
+							<input type="radio" class="btn-check" name="paymentMethod" id="pay-vnpay" value="VNPAY"
+								onchange="toggleBank(true)">
+							<label class="payment-method-label" for="pay-vnpay">
+								<span><i class="fa-solid fa-credit-card me-2 text-primary"></i> VNPAY (Ví điện tử/Ngân
+									hàng)</span>
+								<i class="fa-regular fa-circle-check"></i>
+							</label>
+						</div>
+
+
+
+						<hr class="my-4">
+
+						<div class="summary-row">
+							<span>Tạm tính:</span>
+							<span id="subtotal-amount" class="fw-bold text-dark"
+								th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
+						</div>
+						<div class="summary-row">
+							<span>Phí vận chuyển:</span>
+							<span id="shipping-amount">0 ₫</span>
+						</div>
+						<div class="summary-row text-success" id="discount-row" style="display:none;">
+							<span>Giảm giá:</span>
+							<span id="discount-amount">-0 ₫</span>
+						</div>
+						<div class="summary-row mt-3 align-items-center">
+							<span class="fw-bold text-dark">Tổng cộng:</span>
+							<span class="total-price" id="total-amount">0 ₫</span>
+						</div>
+
+						<input type="hidden" name="province" id="province-hidden">
+						<input type="hidden" name="district" id="district-hidden">
+						<input type="hidden" name="ward" id="ward-hidden">
+						<input type="hidden" name="wardCode" id="ward-code-hidden">
+						<input type="hidden" name="shippingFee" id="shipping-fee-hidden" value="0">
+						<input type="hidden" name="voucherCode" id="voucher-code-value">
+						<input type="hidden" name="discountAmount" id="discount-amount-value" value="0">
+
+						<button type="submit" class="btn-checkout mt-3">
+							Đặt hàng ngay
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<script src="/js/voucher.js"></script>
+	<script src="/js/shipping_fee.js"></script>
+	<script th:inline="javascript">
+		// --- 1. Xử lý UI Thanh toán ---
+		function toggleBank(show) {
+			const section = document.getElementById('bank-section');
+			section.style.display = show ? 'block' : 'none';
+		}
+
+		// --- 2. Xử lý Tăng/Giảm số lượng ---
+		function updateQty(btn, change) {
+			const input = btn.parentNode.querySelector('input[type=number]');
+			let newVal = parseInt(input.value) + change;
+			const max = parseInt(input.getAttribute('max'));
+
+			if (newVal >= 1 && newVal <= max) {
+				input.value = newVal;
+				// Submit form ẩn để cập nhật Cart trên server
+				// Lưu ý: Để trải nghiệm mượt hơn, bạn có thể dùng AJAX thay vì submit form
+				// Nhưng ở đây mình giữ logic submit form của bạn để an toàn
+				btn.closest('form').submit();
+			}
+		}
+
+		// --- 3. Xử lý Tính toán tiền (Logic cũ được viết lại cho sạch) ---
+		/*<![CDATA[*/
+		const subtotalFromJava = /*[[${subtotal}]]*/ 0;
+
+		document.addEventListener('DOMContentLoaded', function () {
+			// 1. Cập nhật con số "Tạm tính"
+			const subtotalEl = document.getElementById('subtotal-amount');
+			if (subtotalEl) {
+				subtotalEl.innerText = formatMoney(subtotalFromJava);
+			}
+
+			// 2. Ép buộc biến originalTotal trong voucher.js phải bằng subtotal đã giảm
+			// Nếu originalTotal lấy giá chưa giảm từ đâu đó, nó sẽ làm sai tổng cuối.
+			if (typeof originalTotal !== 'undefined') {
+				originalTotal = subtotalFromJava;
+			}
+
+			// 3. Gọi tính toán phí ship và tổng cuối
+			if (typeof calculateAll === "function") {
+				calculateAll();
+			}
+		});
+		function formatMoney(amount) {
+			return new Intl.NumberFormat('vi-VN').format(Math.round(amount)) + ' ₫';
+		}
+
+		function updateDisplay(subtotal) {
+			document.getElementById('subtotal-amount').innerText = formatMoney(subtotal);
+			calculateAll(); // Tính lại tổng cuối cùng
+		}
+		/*]]>*/
+	</script>
+</body>
+
+</html>

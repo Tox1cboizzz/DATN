@@ -1,0 +1,339 @@
+<div class="dashboard-section container-fluid mt-4 fade-in" style="font-family: 'Outfit', sans-serif;">
+  <style>
+    /* =========================================
+       PREMIUM ADMIN DASHBOARD STYLES
+    ========================================= */
+    .admin-dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .dash-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dash-title i {
+      color: #00d284;
+      background: rgba(0, 210, 132, 0.1);
+      padding: 12px;
+      border-radius: 16px;
+      font-size: 1.5rem;
+    }
+
+    /* Date Filter Filter */
+    .premium-filter {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 10px 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border: 1px solid #f1f5f9;
+    }
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+    }
+
+    .filter-item input[type="date"] {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-weight: 600;
+      color: #334155;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+    }
+
+    .filter-item i {
+      color: #94a3b8;
+    }
+
+    .filter-btn {
+      background: linear-gradient(135deg, #00d284, #00b46e);
+      color: #fff;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 210, 132, 0.2);
+    }
+
+    .filter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 210, 132, 0.3);
+    }
+
+    /* Stats Cards */
+    .stat-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 25px;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.02);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .sc-revenue {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+    }
+
+    .sc-products {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+
+    .sc-orders {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+    }
+
+    .sc-users {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+
+    .stat-card-title {
+      color: #64748b;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #1e293b;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .stat-unit {
+      font-size: 1rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Decoration blob */
+    .stat-card-blob {
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+
+    .blob-revenue {
+      background: #3b82f6;
+    }
+
+    .blob-products {
+      background: #10b981;
+    }
+
+    .blob-orders {
+      background: #f59e0b;
+    }
+
+    .blob-users {
+      background: #ef4444;
+    }
+
+    /* Chart Containers */
+    .chart-container-premium {
+      background: #ffffff;
+      border-radius: 28px;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+      padding: 30px;
+      margin-bottom: 30px;
+      height: 100%;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .chart-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .chart-subtitle {
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .fancy-graph-wrap {
+      position: relative;
+      height: 380px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 10px;
+      background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0, 0, 0, 0.02) 40px);
+    }
+
+    .top-product-wrap {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Animations */
+    .fade-in {
+      animation: fadeIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+
+  <!-- Header & Filters -->
+  <div class="admin-dash-header">
+    <h3 class="dash-title"><i class="fa-solid fa-chart-pie"></i> Bảng Thống Kê</h3>
+    <div class="premium-filter">
+      <div class="filter-item">
+        <i class="fa-regular fa-calendar"></i>
+        <input type="date" ng-model="startDate" title="Ngày Bắt Đầu">
+      </div>
+      <div style="width: 2px; height: 25px; background: #e2e8f0; border-radius: 2px;"></div>
+      <div class="filter-item">
+        <i class="fa-regular fa-calendar-check"></i>
+        <input type="date" ng-model="endDate" title="Ngày Kết Thúc">
+      </div>
+      <button ng-click="filterAvenue()" class="filter-btn"><i class="fa-solid fa-bolt me-1"></i> TRÍCH XUẤT</button>
+    </div>
+  </div>
+
+  <!-- Highlight Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+      <div class="stat-card">
+        <div class="stat-card-blob blob-revenue"></div>
+        <div class="stat-card-icon sc-revenue"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div class="stat-card-title">Doanh Thu Thuần</div>
+        <h3 class="stat-card-value text-primary">{{sale[0] | currency:"₫ "}}</h3>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6">
+      <div class="stat-card">
+        <div class="stat-card-blob blob-products"></div>
+        <div class="stat-card-icon sc-products"><i class="fa-solid fa-shirt"></i></div>
+        <div class="stat-card-title">Sản Phẩm Bán Ra</div>
+        <h3 class="stat-card-value text-success">{{totalProductSold}} <span class="stat-unit">SP</span></h3>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6">
+      <div class="stat-card">
+        <div class="stat-card-blob blob-orders"></div>
+        <div class="stat-card-icon sc-orders"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <div class="stat-card-title">Tổng Đơn Đặt Hàng</div>
+        <h3 class="stat-card-value text-warning">{{sale[1]}} <span class="stat-unit">Đơn</span></h3>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6">
+      <div class="stat-card">
+        <div class="stat-card-blob blob-users"></div>
+        <div class="stat-card-icon sc-users"><i class="fa-solid fa-user-plus"></i></div>
+        <div class="stat-card-title">Khách Hàng Mới</div>
+        <h3 class="stat-card-value text-danger">{{signupCurrentDay}} <span class="stat-unit">User</span></h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-5">
+    <!-- Line Chart: Revenue -->
+    <div class="col-xl-8 col-lg-12">
+      <div class="chart-container-premium">
+        <div class="chart-header">
+          <div>
+            <h5 class="chart-title">Biểu Đồ Doanh Thu Tuyến Tính</h5>
+            <div class="chart-subtitle">Theo dõi dòng tiền thu nhập theo thời gian thực</div>
+          </div>
+          <div
+            class="badge bg-light text-success border border-success border-opacity-25 px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-arrow-trend-up me-1"></i> Tăng Trưởng
+          </div>
+        </div>
+        <div class="fancy-graph-wrap">
+          <canvas id="revenue"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doughnut Chart: Top 3 -->
+    <div class="col-xl-4 col-lg-12">
+      <div class="chart-container-premium">
+        <div class="chart-header">
+          <div>
+            <h5 class="chart-title">Sản Phẩm Top 3</h5>
+            <div class="chart-subtitle">Bán chạy nhất tuần</div>
+          </div>
+        </div>
+        <div class="top-product-wrap mt-4">
+          <canvas id="top3product"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

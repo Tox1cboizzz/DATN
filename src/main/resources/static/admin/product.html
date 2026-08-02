@@ -1,0 +1,283 @@
+<section class="w3-animate-opacity">
+	<!-- Tab Navigation -->
+	<div class="product-button d-flex border-bottom mb-4 justify-content-between align-items-center">
+		<div>
+			<button class="btn nav-btn active" id="admin-list-product" ng-click="reset()">
+				<i class="fa-solid fa-list me-2"></i> Danh sách
+			</button>
+			<button class="btn nav-btn ms-2" id="admin-create-product">
+				<i class="fa-solid fa-plus me-2"></i> Thêm sản phẩm
+			</button>
+		</div>
+		<div>
+		</div>
+	</div>
+
+	<!-- Tab 1: Danh sách -->
+	<div id="admin-list-product-tab" class="tab-content active-tab custom-card shadow-sm rounded-4">
+		<div class="table-responsive p-0 rounded-4">
+			<table class="table table-hover table-borderless align-middle mb-0 pro-table">
+				<thead class="table-light">
+					<tr>
+						<th class="ps-4">No.</th>
+						<th>Hình ảnh</th>
+						<th>Số lượng</th>
+						<th>Tên</th>
+						<th>Thương hiệu</th>
+						<th>Màu sắc</th>
+						<th>Giá</th>
+						<th class="pe-4 text-center">Thao tác</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr ng-repeat="item in pager.items" class="table-product-row">
+						<td class="ps-4 fw-medium text-secondary">{{$index + 1 + (pager.page * pager.size)}}</td>
+						<td>
+							<div class="img-wrapper shadow-sm">
+								<img ng-src="/images/{{item.image}}" alt="Product">
+							</div>
+						</td>
+						<td><span class="badge bg-primary rounded-pill px-3">{{ item.totalQuantity }}</span></td>
+						<td class="fw-bold text-dark">{{ item.name }}</td>
+						<td><span class="badge bg-soft-info text-info">{{ item.brandName }}</span></td>
+						<td><span class="badge bg-soft-secondary text-secondary">{{ item.colorName }}</span></td>
+						<td class="fw-bold text-danger">{{ item.price | number }} đ</td>
+						<td class="pe-4 text-center">
+							<button class="btn btn-icon btn-light rounded-circle shadow-sm" ng-click="edit(item)"
+								title="Chỉnh sửa">
+								<i class="fa-solid fa-pen-to-square text-primary"></i>
+							</button>
+						</td>
+					</tr>
+					<tr ng-if="items.length === 0">
+						<td colspan="8" class="text-center py-5 text-muted">
+							<i class="fa-solid fa-box-open fa-3x mb-3 d-block text-black-50"></i>
+							<span>Không có sản phẩm nào</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="admin-product-navigator bg-white border-top p-3 d-flex justify-content-end rounded-bottom-4"
+			ng-if="items.length > 0">
+			<div class="btn-group shadow-sm">
+				<button class="btn btn-outline-secondary" ng-click="pager.first()" ng-disabled="pager.page === 0">
+					<i class="fa-solid fa-backward-step"></i>
+				</button>
+				<button class="btn btn-outline-secondary" ng-click="pager.prev()" ng-disabled="pager.page === 0">
+					<i class="fa-solid fa-backward-fast"></i>
+				</button>
+				<button class="btn btn-outline-secondary disabled fw-bold bg-light">{{pager.page+1}} /
+					{{pager.count}}</button>
+				<button class="btn btn-outline-secondary" ng-click="pager.next()"
+					ng-disabled="pager.page >= pager.count - 1">
+					<i class="fa-solid fa-forward-fast"></i>
+				</button>
+				<button class="btn btn-outline-secondary" ng-click="pager.last()"
+					ng-disabled="pager.page >= pager.count - 1">
+					<i class="fa-solid fa-forward-step"></i>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Tab 2: Thêm/Sửa sản phẩm -->
+	<div id="admin-create-product-tab" class="tab-content">
+		<div class="w3-animate-opacity position-relative">
+			<!-- Loading Overlay -->
+			<div ng-if="isLoading" class="loading-overlay rounded-4">
+				<div class="text-center">
+					<div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+					<p class="mt-2 fw-bold text-primary">Đang xử lý...</p>
+				</div>
+			</div>
+
+			<form class="custom-card shadow-sm rounded-4 p-4 p-lg-5 bg-white" name="productForm" novalidate>
+				<div class="row gx-5">
+					<div class="col-lg-4">
+						<h5 class="mb-4 fw-bold text-dark border-bottom pb-2"><i
+								class="fa-solid fa-images text-primary me-2"></i>Hình ảnh sản phẩm</h5>
+						<div class="row g-3">
+							<div class="col-12 mb-2">
+								<div class="image-upload-box main-img-box shadow-sm position-relative">
+									<img ng-src="/images/{{form.image}}" alt="Image" class="img-fluid rounded-3">
+									<label for="image" class="upload-overlay"><i
+											class="fa-solid fa-cloud-arrow-up display-3"></i><span
+											class="mt-2 text-sm fw-bold">Ảnh chính (Bắt buộc)</span></label>
+									<input type="file" id="image" accept=".jpg, .jpeg, .png" class="d-none"
+										onchange="angular.element(this).scope().imageChanged(this.files, 'image')" />
+								</div>
+							</div>
+							<div class="col-4">
+								<div class="image-upload-box sub-img-box shadow-sm position-relative">
+									<img ng-src="/images/{{form.image1}}" alt="Image 1" class="img-fluid rounded-3">
+									<label for="image1" class="upload-overlay"><i
+											class="fa-solid fa-cloud-arrow-up fs-2"></i><span
+											class="mt-1 small fw-bold">Ảnh phụ 1</span></label>
+									<input type="file" id="image1" accept=".jpg, .jpeg, .png" class="d-none"
+										onchange="angular.element(this).scope().imageChanged(this.files, 'image1')" />
+								</div>
+							</div>
+							<div class="col-4">
+								<div class="image-upload-box sub-img-box shadow-sm position-relative">
+									<img ng-src="/images/{{form.image2}}" alt="Image 2" class="img-fluid rounded-3">
+									<label for="image2" class="upload-overlay"><i
+											class="fa-solid fa-cloud-arrow-up fs-2"></i><span
+											class="mt-1 small fw-bold">Ảnh phụ 2</span></label>
+									<input type="file" id="image2" accept=".jpg, .jpeg, .png" class="d-none"
+										onchange="angular.element(this).scope().imageChanged(this.files, 'image2')" />
+								</div>
+							</div>
+							<div class="col-4">
+								<div class="image-upload-box sub-img-box shadow-sm position-relative">
+									<img ng-src="/images/{{form.image3}}" alt="Image 3" class="img-fluid rounded-3">
+									<label for="image3" class="upload-overlay"><i
+											class="fa-solid fa-cloud-arrow-up fs-2"></i><span
+											class="mt-1 small fw-bold">Ảnh phụ 3</span></label>
+									<input type="file" id="image3" accept=".jpg, .jpeg, .png" class="d-none"
+										onchange="angular.element(this).scope().imageChanged(this.files, 'image3')" />
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-lg-8">
+						<h5 class="mb-4 fw-bold text-dark border-bottom pb-2 mt-4 mt-lg-0"><i
+								class="fa-solid fa-circle-info text-primary me-2"></i>Thông tin sản phẩm</h5>
+
+						<div class="row g-3">
+							<div class="col-12">
+								<div class="form-floating input-wrapper shadow-sm rounded-3">
+									<select ng-model="form.category.id" class="form-select border-0 bg-white"
+										id="floatingCategory" required name="category">
+										<option value="">-- Chọn loại quần --</option>
+										<option ng-repeat="c in cates" ng-value="c.id">{{c.name}}</option>
+									</select>
+									<label for="floatingCategory">Danh mục <span class="text-danger">*</span></label>
+								</div>
+								<div class="text-danger small mt-1 ps-2"
+									ng-show="productForm.category.$touched && productForm.category.$invalid">
+									<i class="fa-solid fa-circle-exclamation me-1"></i>Vui lòng chọn danh mục
+								</div>
+							</div>
+
+							<div class="col-12">
+								<div class="form-floating input-wrapper shadow-sm rounded-3">
+									<select ng-model="form.brand.id" class="form-select border-0 bg-white"
+										id="floatingBrand" required name="brand">
+										<option value="">-- Chọn thương hiệu --</option>
+										<option ng-repeat="b in brands" ng-value="b.id">{{b.name}}</option>
+									</select>
+									<label for="floatingBrand">Thương hiệu <span class="text-danger">*</span></label>
+								</div>
+								<div class="text-danger small mt-1 ps-2"
+									ng-show="productForm.brand.$touched && productForm.brand.$invalid">
+									<i class="fa-solid fa-circle-exclamation me-1"></i>Vui lòng chọn thương hiệu
+								</div>
+							</div>
+
+
+
+							<div class="col-12">
+								<div class="form-floating input-wrapper shadow-sm rounded-3">
+									<input ng-model="form.name" class="form-control border-0 bg-white" id="floatingName"
+										type="text" placeholder="Tên sản phẩm" required name="name">
+									<label for="floatingName">Tên sản phẩm <span class="text-danger">*</span></label>
+								</div>
+								<div class="text-danger small mt-1 ps-2"
+									ng-show="productForm.name.$touched && productForm.name.$invalid">
+									<i class="fa-solid fa-circle-exclamation me-1"></i>Vui lòng nhập tên sản phẩm
+								</div>
+							</div>
+
+							<div class="col-12 mt-4">
+								<div class="form-floating input-wrapper shadow-sm rounded-3">
+									<input ng-model="form.discountRateUI" type="number" step="1" min="0" max="100"
+										class="form-control border-0 bg-white" id="floatingDiscount"
+										placeholder="Tỉ lệ giảm giá (%)" name="discountRateUI">
+									<label for="floatingDiscount">Tỉ lệ giảm giá (%) (VD: 20)</label>
+								</div>
+							</div>
+
+							<!-- Đã tách phần Quản lý Biến thể sang một màn hình độc lập như yêu cầu -->
+
+							<div class="col-12 mt-4">
+								<div class="form-floating input-wrapper shadow-sm rounded-3">
+									<textarea ng-model="form.description" class="form-control border-0 bg-white"
+										id="floatingDesc" placeholder="Mô tả" style="height: 120px" required
+										name="description"></textarea>
+									<label for="floatingDesc">Mô tả sản phẩm <span class="text-danger">*</span></label>
+								</div>
+								<div class="text-danger small mt-1 ps-2"
+									ng-show="productForm.description.$touched && productForm.description.$invalid">
+									<i class="fa-solid fa-circle-exclamation me-1"></i>Vui lòng nhập mô tả sản phẩm
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12 mt-5 pt-4 border-top d-flex flex-wrap gap-3 justify-content-end action-buttons">
+						<button ng-click="create()" ng-disabled="isLoading || form.id"
+							class="btn btn-primary px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center"
+							type="button">
+							<i class="fa-solid fa-plus me-2"></i> Tạo mới
+						</button>
+						<button ng-click="update()" ng-disabled="isLoading || !form.id"
+							class="btn btn-warning px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center text-dark"
+							type="button">
+							<i class="fa-solid fa-pen-nib me-2"></i> Cập nhật
+						</button>
+						<button type="button" ng-click="openDeleteModal()" ng-disabled="isLoading || !form.id"
+							ng-if="form.id"
+							class="btn btn-danger px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center">
+							<i class="fa-solid fa-trash me-2"></i> Xóa
+						</button>
+						<button ng-click="reset()" ng-disabled="isLoading"
+							class="btn btn-light px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center border"
+							type="button">
+							<i class="fa-solid fa-rotate-right me-2"></i> Đặt lại
+						</button>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Modal xác nhận xóa -->
+	<div id="confirm" class="modal fade show custom-modal" tabindex="-1" ng-if="showConfirmModal"
+		ng-style="{'display': 'block'}">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content border-0 rounded-4 shadow-lg">
+				<div class="modal-header bg-danger text-white rounded-top-4 border-0">
+					<h5 class="modal-title fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Xác nhận xóa
+					</h5>
+					<button type="button" class="btn-close btn-close-white" ng-click="closeModal()"
+						aria-label="Close"></button>
+				</div>
+				<div class="modal-body text-center p-5">
+					<div class="mb-4">
+						<div class="icon-circle bg-soft-danger text-danger mx-auto">
+							<i class="fa-regular fa-trash-can fa-3x"></i>
+						</div>
+					</div>
+					<h5 class="mb-2 text-dark">Bạn có chắc chắn muốn xóa sản phẩm này?</h5>
+					<h4 class="text-danger fw-bold mb-4">{{form.name}}</h4>
+					<div class="alert alert-warning mb-0 border-0 rounded-3 text-start d-flex align-items-center">
+						<i class="fa-solid fa-circle-info fs-4 me-3 text-warning"></i>
+						<small class="text-dark">Hành động này không thể hoàn tác. Các dữ liệu liên quan có thể bị ảnh
+							hưởng.</small>
+					</div>
+				</div>
+				<div class="modal-footer border-0 justify-content-center bg-light rounded-bottom-4 py-3">
+					<button type="button" class="btn btn-light rounded-pill px-4 border shadow-sm fw-bold"
+						ng-click="closeModal()">Đóng</button>
+					<button type="button" class="btn btn-danger rounded-pill px-5 fw-bold shadow-sm"
+						ng-click="confirmDelete()">Đồng ý xóa</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+</section>

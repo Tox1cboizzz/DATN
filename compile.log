@@ -1,0 +1,6 @@
+
+Error: JAVA_HOME is set to an invalid directory. 
+JAVA_HOME = "C:\Users\ASUS\Downloads\jdk-19_windows-x64_bin\jdk-19.0.2\bin" 
+Please set the JAVA_HOME variable in your environment to match the 
+location of your Java installation. 
+

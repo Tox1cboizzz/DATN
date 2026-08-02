@@ -1,0 +1,143 @@
+.voucher-admin-section .voucher-button {
+    background-color: #f1f1f1;
+    border-bottom: 1px solid #ccc;
+}
+
+.voucher-admin-section .voucher-button .w3-bar-item {
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.voucher-admin-section .voucher-button .w3-bar-item.active {
+    background-color: #fff;
+    border-left: 1px solid #ccc;
+    border-right: 1px solid #ccc;
+    font-weight: bold;
+}
+
+.voucher-admin-section .tab-content {
+    display: none;
+    padding: 20px;
+}
+
+.voucher-admin-section .tab-content.active-tab {
+    display: block;
+}
+
+/* Table Styles */
+.voucher-admin-section .admin-voucher-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.voucher-admin-section .admin-voucher-table th,
+.voucher-admin-section .admin-voucher-table td {
+    padding: 12px;
+    text-align: left;
+}
+
+.voucher-admin-section .admin-voucher-table th {
+    background-color: #f2f2f2;
+}
+
+.voucher-admin-section .voucher-status.active {
+    color: green;
+    font-weight: bold;
+}
+
+.voucher-admin-section .voucher-status.inactive {
+    color: red;
+    font-weight: bold;
+}
+
+.voucher-admin-section .voucher-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.voucher-admin-section .voucher-action-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    color: white;
+}
+
+.voucher-admin-section .voucher-action-btn.view {
+    background-color: #2196F3;
+}
+
+.voucher-admin-section .voucher-action-btn.edit {
+    background-color: #ff9800;
+}
+
+.voucher-admin-section .voucher-action-btn.toggle.deactivate {
+    background-color: #f44336;
+}
+
+.voucher-admin-section .voucher-action-btn.toggle.restore {
+    background-color: #4CAF50;
+}
+
+/* Form Styles */
+.voucher-admin-section .admin-voucher-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Modal Styles */
+.voucher-admin-section .detail-modal {
+    max-width: 600px;
+}
+
+.voucher-admin-section .detail-modal-header {
+    background-color: #2196F3;
+    color: white;
+    padding: 16px;
+}
+
+.voucher-admin-section .detail-modal-body {
+    padding: 16px;
+}
+
+.voucher-admin-section .detail-row {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.voucher-admin-section .detail-label {
+    font-weight: bold;
+    width: 150px;
+}
+
+.voucher-admin-section .detail-highlight {
+    color: #f44336;
+    font-size: 1.2em;
+}
+
+.voucher-admin-section .detail-modal-footer {
+    padding: 16px;
+    text-align: right;
+}
+
+.voucher-admin-section .confirm-modal {
+    max-width: 400px;
+    margin: auto;
+}
+
+.voucher-admin-section .confirm-modal-header {
+    background-color: #f44336;
+    color: white;
+    padding: 16px;
+}
+
+.voucher-admin-section .confirm-modal-body {
+    padding: 16px;
+}
+
+.voucher-admin-section .confirm-modal-footer {
+    padding: 16px;
+    text-align: right;
+}

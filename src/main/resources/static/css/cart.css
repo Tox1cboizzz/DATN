@@ -1,0 +1,223 @@
+.table-product-row>td {
+  vertical-align: middle;
+}
+
+.table-product-row img {
+  max-width: 70px;
+}
+
+.table-product-row input {
+  max-width: 60px;
+  text-align: center;
+}
+
+.table-product-row i {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.table-product-row i:hover {
+  color: red;
+}
+
+.cart-table {
+  width: 70%;
+  margin-left: 10px;
+}
+
+.cart-table a {
+  cursor: pointer;
+  text-decoration: none;
+  color: #000 !important;
+}
+
+.cart-table a:hover {
+  color: red !important;
+}
+
+.cart-table th,
+.cart-table td {
+  text-align: center;
+}
+
+.cart-table .table-product-row > td {
+  vertical-align: middle;
+}
+
+.cart-table .table-product-row img {
+  max-width: 70px;
+}
+
+.cart-table .table-product-row input {
+  max-width: 60px;
+  text-align: center;
+}
+
+.cart-table .table-product-row i {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.cart-table .table-product-row i:hover {
+  color: red !important;
+}
+
+.cart-section {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.cart-section .cart-table {
+  width: 70%;
+  margin-left: 10px;
+}
+
+.cart-table .w3-table-all th,
+.cart-table .w3-table-all td {
+  text-align: center;
+}
+
+.cart-table .table-product-row > td {
+  vertical-align: middle;
+}
+
+.cart-table .table-product-row img {
+  max-width: 70px;
+}
+
+.cart-table .table-product-row input {
+  max-width: 60px;
+  text-align: center;
+}
+
+.cart-table .table-product-row i {
+  padding: 10px;
+  cursor: pointer;
+  background: #fda53f;
+}
+
+.cart-table .table-product-row i:hover {
+  color: red !important;
+}
+
+.cart-table a {
+  cursor: pointer;
+  text-decoration: none;
+  color: #000 !important;
+}
+
+.cart-table a:hover {
+  color: red !important;
+}
+
+.cart-section .cart-pay {
+  width: 30%;
+  margin-right: 10px;
+  padding: 10px;
+  border-radius: 5px;
+  height: 100vh;
+  box-shadow: 0px 2px 4px 0px rgba(0,0,0,0.2);
+}
+
+.cart-pay .pay-button {
+  padding: 5px;
+  width: 120px;
+  background-color: #2E8B57 !important;
+  color: #fff !important;
+  border-radius: 5px;
+  border: none;
+}
+
+/* Apply flex only to direct children of cart-pay, exclude voucher-section and its children */
+.cart-pay > div:not(.voucher-section):not(.price-summary) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+/* Ensure voucher-section and price-summary are not affected */
+.cart-pay .voucher-section,
+.cart-pay .price-summary {
+  display: block;
+}
+
+.cart-pay div b {
+  color: #2E8B57 !important;
+  font-size: larger;
+}
+
+.cart-breadcrumb {
+  margin-left: 10px;
+}
+
+.cart-pay .vn-pay {
+  display: none;
+}
+
+.cart-pay .vn-pay.active {
+  display: block;
+}
+
+.vn-pay input {
+  display: none;
+}
+
+.vn-pay label {
+  cursor: pointer;
+}
+
+.vn-pay input[type="radio"]:checked + label {
+  border: 2px solid #2E8B57 !important;
+  border-radius: 10px;
+}
+
+.vn-pay label img {
+  width: 70px;
+}
+
+#payment {
+  padding: 10px 5px;
+}
+.cart-table .update-button {
+  background-color: #2E8B57 !important;
+  color: #fff !important;
+  border-radius: 5px;
+  padding: 5px 10px;
+  border: none;
+}
+
+.cart-table .update-button:hover {
+  background-color: #257a49 !important; /* Darker shade for hover */
+}
+
+.cart-table .remove-button {
+  background-color: transparent !important;
+  border: none;
+  padding: 0;
+}
+
+.cart-table .remove-button i {
+  color: #2E8B57 !important;
+}
+
+.cart-table .remove-button i:hover {
+  color: red !important;
+}
+
+.cart-table .clear-button {
+  background-color: #ff4d4f !important; /* Match original inline style */
+  color: #fff !important;
+  border-radius: 5px;
+  padding: 5px 10px;
+  border: none;
+}
+
+.cart-table .clear-button:hover {
+  background-color: #e6393b !important; /* Darker shade for hover */
+}
+.clear .w3-button{
+  background: #fda53f !important;
+}

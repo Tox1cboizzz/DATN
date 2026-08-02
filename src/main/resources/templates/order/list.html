@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{/layout/layout.html :: dynamic(~{::title},~{::body})}">
+<head>
+	<meta charset="UTF-8">
+	<title>Đơn hàng của tôi</title>
+</head>
+
+<body class="bg-light">
+
+<style>
+	/* Thanh Tab trượt ngang */
+	.order-tabs-container {
+		background: #fff;
+		position: sticky;
+		top: 60px; /* Điều chỉnh tùy theo chiều cao header của bạn */
+		z-index: 99;
+		box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+		margin-bottom: 20px;
+	}
+	.nav-pills-custom {
+		display: flex;
+		flex-wrap: nowrap;
+	padding: 10px 0;
+		-webkit-overflow-scrolling: touch; /* Mượt hơn trên mobile */
+	}
+	.nav-pills-custom::-webkit-scrollbar {
+		display: none; /* Ẩn thanh cuộn */
+	}
+	.nav-pills-custom .nav-link {
+		color: #555;
+		font-weight: 600;
+		border-radius: 20px;
+		padding: 8px 20px;
+		white-space: nowrap;
+		margin: 0 5px;
+		transition: all 0.3s;
+	}
+	.nav-pills-custom .nav-link.active {
+		background-color: #0d6efd; /* Màu chủ đạo bootstrap */
+		color: #fff;
+		box-shadow: 0 4px 6px rgba(13, 110, 253, 0.3);
+	}
+	.nav-pills-custom .nav-link:hover:not(.active) {
+		background-color: #e9ecef;
+	}
+
+	/* Card đơn hàng */
+	.order-card {
+		background: #fff;
+		border: none;
+		border-radius: 12px;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+		margin-bottom: 20px;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+		overflow: hidden;
+	}
+	.order-card:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+	}
+	.card-header-custom {
+		background: #fff;
+		border-bottom: 1px solid #f0f0f0;
+		padding: 15px 20px;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.card-body-custom {
+		padding: 20px;
+	}
+	.card-footer-custom {
+		background: #fdfdfd;
+		border-top: 1px solid #f0f0f0;
+		padding: 15px 20px;
+		display: flex;
+		justify-content: flex-end;
+		gap: 10px;
+		align-items: center;
+	}
+
+	/* Text Styles */
+	.price-text {
+		color: #ee4d2d; /* Màu cam Shopee */
+		font-weight: 700;
+		font-size: 1.1rem;
+	}
+	.text-muted-custom {
+		color: #888;
+		font-size: 0.9rem;
+	}
+
+	/* Button Styles */
+	.btn-detail {
+		border: 1px solid #ddd;
+		color: #555;
+		background: #fff;
+		border-radius: 6px;
+		padding: 6px 15px;
+		text-decoration: none;
+		font-size: 0.9rem;
+		transition: all 0.2s;
+	}
+	.btn-detail:hover {
+		background: #f8f9fa;
+		color: #000;
+		border-color: #ccc;
+	}
+	.btn-feedback {
+		background: #ee4d2d;
+		color: #fff;
+		border: none;
+		border-radius: 6px;
+		padding: 6px 15px;
+		font-size: 0.9rem;
+		text-decoration: none;
+	}
+	.btn-feedback:hover {
+		background: #d73211;
+		color: #fff;
+	}
+
+	/* Modal Feedback Style (Override W3) */
+	.feedback-container {
+		border-radius: 15px;
+		padding: 0;
+		overflow: hidden;
+		border: none;
+	}
+	.feedback-detail {
+		padding: 15px;
+		border-bottom: 1px solid #eee;
+		display: flex;
+		gap: 15px;
+		align-items: flex-start;
+	}
+	.feedback-detail img {
+		width: 60px;
+		height: 60px;
+		object-fit: cover;
+		border-radius: 8px;
+		border: 1px solid #eee;
+	}
+
+	/* Empty State */
+	.empty-state {
+		text-align: center;
+		padding: 50px 0;
+	}
+	.empty-state img {
+		width: 150px;
+		opacity: 0.5;
+		margin-bottom: 20px;
+	}
+</style>
+
+<div id="flash-message" th:if="${message}" class="alert alert-success shadow-sm" role="alert"
+	 style="position:fixed; top:80px; right:20px; z-index:9999; min-width: 300px; border-radius: 8px;">
+	<i class="fa-solid fa-check-circle me-2"></i> <span th:text="${message}"></span>
+</div>
+
+<div class="container mt-3">
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb" style="background: transparent; padding-left: 0;">
+			<li class="breadcrumb-item"><a href="/" class="text-decoration-none text-secondary">Trang chủ</a></li>
+			<li class="breadcrumb-item active" aria-current="page">Lịch sử đơn hàng</li>
+		</ol>
+	</nav>
+</div>
+
+<div class="container">
+	<div class="order-tabs-container rounded">
+		<nav class="nav nav-pills-custom order-list-menu justify-content-start justify-content-lg-center">
+			<a id="Pending" class="nav-link active" href="javascript:void(0)">
+				Đã đặt ([[${pendingOrders != null ? pendingOrders.size() : 0}]])
+			</a>
+			<a id="Confirmed" class="nav-link" href="javascript:void(0)">
+				Đã xác nhận ([[${confirmedOrders != null ? confirmedOrders.size() : 0}]])
+			</a>
+			<a id="Delivered" class="nav-link" href="javascript:void(0)">
+				Đang giao ([[${deliveredOrders != null ? deliveredOrders.size() : 0}]])
+			</a>
+			<a id="Completed" class="nav-link" href="javascript:void(0)">
+				Hoàn thành ([[${completedOrders != null ? completedOrders.size() : 0}]])
+			</a>
+			<a id="Cancelled" class="nav-link" href="javascript:void(0)">
+				Đã hủy ([[${cancelOrders != null ? cancelOrders.size() : 0}]])
+			</a>
+		</nav>
+	</div>
+</div>
+
+<div class="container mb-5" style="min-height: 400px;">
+	<div class="container mb-5" style="min-height: 400px;">
+		<section id="Pending-section">
+			<div th:if="${not #lists.isEmpty(pendingOrders)}" th:each="order : ${pendingOrders}" class="order-card">
+				<div class="card-header-custom">
+					<div>
+						<span class="fw-bold text-dark">Mã đơn: #[[${order.id}]]</span>
+						<span class="mx-2">|</span>
+						<span class="text-muted-custom">[[${#dates.format(order.createDate, 'dd/MM/yyyy HH:mm')}]]</span>
+					</div>
+					<span class="badge bg-warning text-dark">Chờ xử lý</span>
+				</div>
+				<div class="card-body-custom row">
+					<div class="col-md-8">
+						<p class="mb-1">[[${order.address}]]</p>
+						<p class="mb-0">[[${order.phoneNumber}]]</p>
+					</div>
+					<div class="col-md-4 text-md-end">
+						<span class="price-text" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+					</div>
+				</div>
+				<div class="card-footer-custom">
+					<a th:href="@{|/order/detail/${order.id}|}" class="btn-detail">Xem chi tiết</a>
+				</div>
+			</div>
+			<div th:if="${#lists.isEmpty(pendingOrders)}" class="empty-state">
+				<p class="text-muted">Chưa có đơn hàng nào.</p>
+			</div>
+		</section>
+	<section id="Confirmed-section">
+		<div th:if="${not #lists.isEmpty(confirmedOrders)}" th:each="order : ${confirmedOrders}" class="order-card">
+			<div class="card-header-custom">
+				<div>
+					<span class="fw-bold text-dark">Mã đơn: #[[${order.id}]]</span>
+					<span class="mx-2">|</span>
+					<span class="text-muted-custom"><i class="fa-regular fa-clock"></i> [[${#dates.format(order.createDate, 'dd/MM/yyyy HH:mm')}]]</span>
+				</div>
+				<span class="badge bg-primary">Đã xác nhận</span>
+			</div>
+			<div class="card-body-custom row">
+				<div class="col-md-8 mb-3 mb-md-0">
+					<p class="mb-1"><i class="fa-solid fa-location-dot text-secondary me-2"></i> [[${order.address}]]</p>
+					<p class="mb-0"><i class="fa-solid fa-phone text-secondary me-2"></i> [[${order.phoneNumber}]]</p>
+				</div>
+				<div class="col-md-4 text-md-end d-flex flex-column justify-content-center">
+					<small class="text-muted">Tổng thành tiền</small>
+					<span class="price-text" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+				</div>
+			</div>
+			<div class="card-footer-custom">
+				<a th:href="@{|/order/detail/${order.id}|}" class="btn-detail">Xem chi tiết</a>
+			</div>
+		</div>
+		<div th:if="${#lists.isEmpty(confirmedOrders)}" class="empty-state">
+			<img src="https://cdn-icons-png.flaticon.com/512/4076/4076432.png" alt="Empty">
+			<p class="text-muted">Chưa có đơn hàng nào.</p>
+		</div>
+	</section>
+
+	<section id="Delivered-section" class="d-none">
+		<div th:if="${not #lists.isEmpty(deliveredOrders)}" th:each="order : ${deliveredOrders}" class="order-card">
+			<div class="card-header-custom">
+				<div>
+					<span class="fw-bold">#[[${order.id}]]</span>
+					<span class="mx-2">|</span>
+					<small class="text-muted">[[${#dates.format(order.createDate, 'dd/MM/yyyy HH:mm')}]]</small>
+				</div>
+				<span class="badge bg-info text-white"><i class="fa-solid fa-truck-fast"></i> Đang giao</span>
+			</div>
+			<div class="card-body-custom row">
+				<div class="col-md-8">
+					<p class="mb-1"><i class="fa-solid fa-location-dot text-secondary me-2"></i> [[${order.address}]]</p>
+					<p class="mb-0"><i class="fa-solid fa-phone text-secondary me-2"></i> [[${order.phoneNumber}]]</p>
+				</div>
+				<div class="col-md-4 text-md-end">
+					<small class="text-muted">Tổng tiền:</small>
+					<span class="price-text" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+				</div>
+			</div>
+			<div class="card-footer-custom">
+				<a th:href="@{|/order/detail/${order.id}|}" class="btn-detail">Chi tiết</a>
+			</div>
+		</div>
+		<div th:if="${#lists.isEmpty(deliveredOrders)}" class="empty-state"><p class="text-muted">Chưa có đơn hàng nào.</p></div>
+	</section>
+
+	<section id="Completed-section" class="d-none">
+		<div th:if="${not #lists.isEmpty(completedOrders)}" th:each="order : ${completedOrders}" class="order-card">
+			<div class="card-header-custom">
+				<div>
+					<span class="fw-bold">#[[${order.id}]]</span>
+					<small class="text-muted ms-2">[[${#dates.format(order.createDate, 'dd/MM/yyyy HH:mm')}]]</small>
+				</div>
+				<span class="badge bg-success"><i class="fa-solid fa-check"></i> Hoàn thành</span>
+			</div>
+			<div class="card-body-custom row">
+				<div class="col-md-8">
+					<p class="mb-1"><i class="fa-solid fa-location-dot text-secondary"></i> [[${order.address}]]</p>
+					<p class="mb-0"><i class="fa-solid fa-phone text-secondary"></i> [[${order.phoneNumber}]]</p>
+				</div>
+				<div class="col-md-4 text-md-end">
+					<small>Tổng tiền:</small>
+					<span class="price-text" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+				</div>
+			</div>
+			<div class="card-footer-custom">
+				<a th:href="@{|/order/detail/${order.id}|}" class="btn-detail">Mua lại</a>
+				<a href="javascript:void(0)" class="btn-feedback" th:data-order-id="${order.id}"><i class="fa-regular fa-star"></i> Đánh giá</a>
+			</div>
+		</div>
+		<div th:if="${#lists.isEmpty(completedOrders)}" class="empty-state"><p class="text-muted">Chưa có đơn hàng nào.</p></div>
+	</section>
+
+	<section id="Cancelled-section" class="d-none">
+		<div th:if="${not #lists.isEmpty(cancelOrders)}" th:each="order : ${cancelOrders}" class="order-card" style="opacity: 0.8;">
+			<div class="card-header-custom bg-light">
+				<div><span class="fw-bold">#[[${order.id}]]</span></div>
+				<span class="badge bg-secondary">Đã hủy</span>
+			</div>
+			<div class="card-body-custom row">
+				<div class="col-md-8">
+					<p class="mb-1">ĐC: [[${order.address}]]</p>
+					<div class="text-danger small"><i class="fa-solid fa-circle-exclamation"></i> Đơn hàng đã bị hủy</div>
+				</div>
+				<div class="col-md-4 text-md-end">
+					<span class="price-text" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+				</div>
+			</div>
+			<div class="card-footer-custom">
+				<a th:href="@{|/order/detail/${order.id}|}" class="btn-detail">Xem chi tiết</a>
+			</div>
+		</div>
+		<div th:if="${#lists.isEmpty(cancelOrders)}" class="empty-state"><p class="text-muted">Chưa có đơn hàng nào.</p></div>
+	</section>
+
+
+</div>
+
+<div class="feedback-modal w3-modal" style="padding-top: 50px; background: rgba(0,0,0,0.6);">
+	<div class="w3-modal-content w3-animate-zoom feedback-container shadow-lg" style="max-width: 600px;">
+		<div class="modal-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+			<h5 class="m-0 fw-bold">Đánh giá sản phẩm</h5>
+			<i class="fa-solid fa-xmark feedback-close fs-4" style="cursor: pointer;"></i>
+		</div>
+
+		<div id="feedback-items" style="max-height: 70vh; overflow-y: auto;">
+		</div>
+
+		<div id="no-feedback-message" class="d-none p-4 text-center text-muted">
+			<i class="fa-regular fa-face-smile fs-1 mb-2"></i>
+			<p>Tuyệt vời! Bạn đã đánh giá hết các sản phẩm.</p>
+		</div>
+	</div>
+</div>
+
+<script>
+	$(document).ready(function () {
+		// --- XỬ LÝ TABS ---
+		$(".order-list-menu .nav-link").click(function () {
+			// Xóa active cũ
+			$(".order-list-menu .nav-link").removeClass("active");
+			// Thêm active mới
+			$(this).addClass("active");
+
+			// Ẩn hiện section tương ứng
+			const targetId = $(this).attr("id");
+			$('section').addClass('d-none');
+			$("#" + targetId + "-section").removeClass("d-none").addClass("fade-in-up"); // Thêm class animation nếu muốn
+
+			// Scroll tab vào vị trí nhìn thấy (UX mobile)
+			this.scrollIntoView({behavior: "smooth", block: "nearest", inline: "center"});
+		});
+
+		// --- XỬ LÝ MODAL ĐÁNH GIÁ (GIỮ NGUYÊN LOGIC CŨ, CHỈ CHỈNH UI HTML APPEND) ---
+		$('.feedback-btn').on('click', function () {
+			var orderId = $(this).data('order-id');
+			// Show loading hoặc gì đó nếu muốn
+			$.ajax({
+				url: '/order/reviews/' + orderId,
+				type: 'GET',
+				success: function (response) {
+					$('#feedback-items').empty();
+					if (response.length === 0) {
+						$('#no-feedback-message').removeClass('d-none');
+					} else {
+						$('#no-feedback-message').addClass('d-none');
+						response.forEach(function (item) {
+							// HTML Cập nhật mới cho đẹp
+							var html = `
+                                    <div class="feedback-detail">
+                                        <img alt="product" src="/images/${item.product.image}">
+                                        <div class="w-100">
+                                            <b class="text-dark">${item.product.name}</b>
+                                            <input type="hidden" value="${item.product.id}" class="review-product-id">
+                                            <div class="rating my-2">
+                                                <input type="radio" id="star5_${item.product.id}" name="rating_${item.product.id}" value="5" /><label for="star5_${item.product.id}"></label>
+                                                <input type="radio" id="star4_${item.product.id}" name="rating_${item.product.id}" value="4" /><label for="star4_${item.product.id}"></label>
+                                                <input type="radio" id="star3_${item.product.id}" name="rating_${item.product.id}" value="3" /><label for="star3_${item.product.id}"></label>
+                                                <input type="radio" id="star2_${item.product.id}" name="rating_${item.product.id}" value="2" /><label for="star2_${item.product.id}"></label>
+                                                <input type="radio" id="star1_${item.product.id}" name="rating_${item.product.id}" value="1" /><label for="star1_${item.product.id}"></label>
+                                            </div>
+                                            <textarea class="form-control review-textarea" placeholder="Hãy chia sẻ nhận xét của bạn..." rows="3"></textarea>
+                                            <div class="text-end mt-2">
+                                                <button class="btn btn-sm btn-primary send-review-btn" data-product-id="${item.product.id}">
+                                                    <i class="fa-regular fa-paper-plane"></i> Gửi đánh giá
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>`;
+							$('#feedback-items').append(html);
+						});
+					}
+					$('.feedback-modal').show(); // Sử dụng .show() thay vì addClass active để đảm bảo display block của w3
+				},
+				error: function (xhr) {
+					alert('Lỗi: ' + (xhr.responseText || 'Vui lòng thử lại.'));
+				}
+			});
+		});
+
+		// Đóng modal
+		$('.feedback-close, .w3-modal').on('click', function (e) {
+			if (e.target === this) {
+				$('.feedback-modal').hide();
+			}
+		});
+
+		// Gửi đánh giá (Logic giữ nguyên)
+		$(document).on('click', '.send-review-btn', function () {
+			var productId = $(this).data('product-id');
+			var rating = $(`input[name="rating_${productId}"]:checked`).val();
+			var comment = $(this).closest('.feedback-detail').find('.review-textarea').val();
+			var username = $('#review-username').val(); // Đảm bảo input này tồn tại trong layout cha
+
+			if (!rating) {
+				alert('Vui lòng chọn số sao đánh giá.');
+				return;
+			}
+
+			// Giả lập gửi thành công (Thay bằng code ajax thật của bạn)
+			$.ajax({
+				url: '/order/review',
+				type: 'POST',
+				headers: { 'X-CSRF-TOKEN': $('[name="_csrf"]').val() },
+				data: JSON.stringify({ productId: productId, username: username, rating: rating, comment: comment }),
+				contentType: 'application/json',
+				success: function (response) {
+					alert('Cảm ơn bạn đã đánh giá!');
+					// Xóa item đã đánh giá khỏi view
+					$(`button[data-product-id="${productId}"]`).closest('.feedback-detail').slideUp();
+				},
+				error: function (xhr) {
+					alert('Lỗi: ' + xhr.responseText);
+				}
+			});
+		});
+
+		// Auto hide flash msg
+		setTimeout(function () {
+			$("#flash-message").fadeOut('slow', function(){ $(this).remove(); });
+		}, 3000);
+	});
+</script>
+
+</body>
+</html>

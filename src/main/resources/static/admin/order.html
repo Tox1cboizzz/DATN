@@ -1,0 +1,218 @@
+<section class="admin-container w3-animate-opacity">
+
+	<div class="stats-grid" ng-if="stats.length > 0">
+		<div class="stat-card" ng-repeat="stat in stats" ng-class="{
+			'Đẵ đặt':   stat.status === 'Đã đặt',
+			'Đã xác nhận': stat.status === 'Đã xác nhận',
+			'Đang giao':  stat.status === 'Đang giao',
+			'Hoàn thành': stat.status === 'Hoàn thành',
+			'Đã hủy': stat.status === 'Đã hủy'
+				 }">
+			<div class="stat-title">{{stat.status}}</div>
+			<div class="stat-value">{{stat.count}} Đơn</div>
+		</div>
+	</div>
+
+	<div class="filter-toolbar">
+		<div class="form-group" style="flex: 1; min-width: 200px;">
+			<label><i class="fa-solid fa-magnifying-glass"></i> Mã đơn hàng</label>
+			<input type="number" class="form-control" placeholder="Nhập ID..." ng-model="searchId"
+				ng-change="findOrder()">
+		</div>
+
+		<div class="form-group">
+			<label>Loại đơn hàng</label>
+			<select class="form-control" ng-model="filter.orderType">
+				<option value="">Tất cả</option>
+				<option value="Bán Online">Bán Online</option>
+				<option value="Tại quầy">Tại quầy</option>
+			</select>
+		</div>
+
+		<div class="form-group">
+			<label>Từ ngày</label>
+			<input type="date" class="form-control" ng-model="filter.startDate">
+		</div>
+
+		<div class="form-group">
+			<label>Đến ngày</label>
+			<input type="date" class="form-control" ng-model="filter.endDate">
+		</div>
+
+		<div class="form-group" style="flex-direction: row; gap: 10px;">
+			<button class="btn-custom btn-primary" ng-click="filterByDate()">
+				<i class="fa-solid fa-filter"></i> Lọc
+			</button>
+			<button class="btn-custom btn-outline" ng-click="resetFilter()">
+				<i class="fa-solid fa-rotate-left"></i> Đặt lại
+			</button>
+		</div>
+	</div>
+
+	<div ng-if="!pager.items || pager.items.length === 0" class="alert alert-warning text-center">
+		<i class="fa-solid fa-box-open" style="font-size: 2rem;"></i>
+		<p class="mt-2">Không tìm thấy đơn hàng nào!</p>
+	</div>
+
+	<div class="table-container" ng-if="pager.items.length > 0">
+		<table class="custom-table">
+			<thead>
+				<tr>
+					<th>#ID</th>
+					<th>Loại đơn</th>
+					<th>Khách hàng</th>
+					<th>Ngày đặt</th>
+					<th>Tổng tiền</th>
+					<th>Khuyến mãi</th>
+					<th>Thanh toán</th>
+					<th>Trạng thái xử lý</th>
+					<th class="text-center">Chi tiết</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr ng-repeat="item in pager.items">
+					<td><strong>#{{item.id}}</strong></td>
+					<td>
+						<span class="badge"
+							ng-class="item.orderType === 'Bán Online' ? 'bg-info text-dark' : 'bg-warning text-dark'">{{item.orderType}}</span>
+					</td>
+					<td>
+						<div style="font-weight: 600;">{{item.account.fullname || 'Khách lẻ'}}</div>
+						<small style="color: #777;">{{item.phoneNumber}}</small>
+					</td>
+					<td>{{item.createDate | date:'dd/MM/yyyy'}} <br> <small class="text-muted">{{item.createDate |
+							date:'HH:mm'}}</small></td>
+					<td style="font-weight: bold; color: #333;">{{item.totalAmount | currency:"":0}} ₫</td>
+
+					<td>
+						<div ng-if="item.voucher && item.voucher.code" class="text-success small">
+							<i class="fa-solid fa-ticket"></i> {{item.voucher.code}}
+						</div>
+						<div ng-if="item.discountAmount > 0" class="text-success fw-bold">
+							-{{item.discountAmount | currency:"":0}} ₫
+						</div>
+						<span ng-if="!item.discountAmount" class="text-muted">-</span>
+					</td>
+
+					<td>
+						<span ng-if="item.pay" class="text-success"><i class="fa-solid fa-check-circle"></i> Đã
+							TT</span>
+						<span ng-if="!item.pay" class="text-danger"><i class="fa-solid fa-circle-exclamation"></i> Chưa
+							TT</span>
+					</td>
+
+					<td class="order-status">
+						<span ng-if="isLockedStatus(item.status)" class="status-badge"
+							ng-class="getStatusClass(item.status)">
+							{{item.status}}
+						</span>
+
+						<select ng-if="!isLockedStatus(item.status)" ng-model="item.status"
+							ng-change="updateStatus(item)" class="status-select"
+							style="border-color: #0d6efd; color: #0d6efd; font-weight: 600;">
+							<option ng-repeat="s in getAllowedStatuses(item.status)" ng-value="s">{{s}}</option>
+						</select>
+					</td>
+					<td class="text-center">
+						<button class="btn-custom btn-outline" style="padding: 5px 10px;" ng-click="info(item)">
+							<i class="fa-solid fa-eye"></i>
+						</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<div class="w3-center admin-product-navigator" style="padding: 20px;">
+			<div class="w3-bar">
+				<button class="w3-bar-item w3-button w3-hover-blue" ng-click="pager.first()"><i
+						class="fa-solid fa-backward-step"></i></button>
+				<button class="w3-bar-item w3-button w3-hover-blue" ng-click="pager.prev()"><i
+						class="fa-solid fa-chevron-left"></i></button>
+				<button class="w3-bar-item w3-button w3-blue">{{pager.page+1}} / {{pager.count}}</button>
+				<button class="w3-bar-item w3-button w3-hover-blue" ng-click="pager.next()"><i
+						class="fa-solid fa-chevron-right"></i></button>
+				<button class="w3-bar-item w3-button w3-hover-blue" ng-click="pager.last()"><i
+						class="fa-solid fa-forward-step"></i></button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- THAY TOÀN BỘ DIV MODAL BẰNG CÁI NÀY -->
+<div class="custom-modal" ng-class="{'show': showDetail}"
+	style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; padding: 20px;"
+	ng-style="showDetail && {'display': 'flex'}">
+
+	<div class="w3-modal-content w3-animate-top w3-card-4"
+		style="max-width: 800px; border-radius: 10px; background: white;">
+		<!-- Nội dung modal như bạn đã viết -->
+		<div class="modal-header px-4 pt-4" style="display:flex; justify-content:space-between; align-items:center;">
+			<h3>Đơn hàng #{{currentOrder.id}}</h3>
+			<span ng-click="closeDetail()" style="cursor:pointer;font-size:2rem; color:#999;">×</span>
+		</div>
+
+		<div style="padding: 0 30px 30px;">
+			<div style="display:flex;gap:20px;margin-bottom:20px;">
+				<div style="flex:1;">
+					<strong>Khách hàng:</strong> {{currentOrder.account.fullname}}<br>
+					<strong>SĐT:</strong> {{currentOrder.phoneNumber || currentOrder.account.sdt}}
+				</div>
+				<div style="flex:1;">
+					<strong>Ngày đặt:</strong> {{currentOrder.createDate | date:'dd/MM/yyyy HH:mm'}}<br>
+					<strong>Địa chỉ:</strong> {{currentOrder.address}}
+				</div>
+			</div>
+
+			<table class="w3-table w3-bordered">
+				<thead>
+					<tr style="background:#f1f1f1;">
+						<th>Mã SP</th>
+						<th>Sản phẩm</th>
+						<th>Phân loại</th>
+						<th class="text-right">Giá</th>
+						<th class="text-center">SL</th>
+						<th>Giảm giá</th>
+						<th class="text-right">Thành tiền</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr ng-repeat="item in detail">
+						<td>{{item.product.id}}</td>
+						<td style="display:flex;align-items:center;gap:10px;">
+							<img ng-src="/images/{{item.product.image}}"
+								style="width:40px;height:40px;object-fit:cover;border-radius:4px;">
+							<span>{{item.product.name}}</span>
+						</td>
+						<td>{{item.size}}</td>
+						<td class="text-right">{{item.product.price | currency:"":0}}</td>
+						<td class="text-center">{{item.quantity}}</td>
+						<td>{{item.product.discountRate*100}} %</td>
+						<td class="text-right" style="font-weight:600;">
+							{{item.product.price * item.quantity * (1-item.product.discountRate)| currency:"":0}}
+						</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<div class="summary-row pt-3"
+				style="display: flex; justify-content: space-between; margin-top: 15px; border-top: 1px dashed #eee;">
+				<span>Phí vận chuyển</span>
+
+				<span class="fw-bold text-dark" ng-if="currentOrder.shippingFee > 0">
+					+{{currentOrder.shippingFee | currency:"":0}} ₫
+				</span>
+
+				<span class="fw-bold text-success" ng-if="!currentOrder.shippingFee || currentOrder.shippingFee == 0">
+					Miễn phí
+				</span>
+			</div>
+			<div style="margin-top:20px;text-align:right;">
+				<strong>TỔNG CỘNG: {{currentOrder.totalAmount | currency:"":0}} ₫</strong>
+			</div>
+
+			<div style="margin-top:20px;text-align:right;">
+				<button class="btn-custom btn-primary" ng-click="closeDetail()">Đóng</button>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,0 +1,273 @@
+
+
+.bx.bxs-down-arrow {
+  transform: rotate(0deg);
+  transition: transform 0.3s ease;
+}
+
+.bx.bxs-down-arrow.rotated {
+  transform: rotate(-90deg);
+}
+
+.no-result-found img{
+  width: 200px;
+  margin: 0 auto;
+  display: block;
+  padding-top: 50px;
+}
+
+.list-section {
+  margin-top: 10px;
+  display: flex;
+  gap: 20px;
+  padding: 10px;
+}
+
+.list-section > .box-left {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  gap: 10px;
+  width: 40%;
+}
+
+.box-left {
+  width: 20%;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 0.1px solid #333232;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+}
+
+label {
+  margin-left: 4px;
+  display: inline-block;
+}
+
+input[type="checkbox"]:checked:before {
+  content: "\2713";
+  font-size: 12px;
+  color: #000;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.box-right {
+  width: 80%;
+}
+
+.product-item {
+
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+.product-item > .item{
+  border: 1px solid #f5f5f5;
+  transition: box-shadow 0.3s ease;
+
+}
+
+.product-item > .item:hover {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+.productImg .img-fluid {
+  max-width: 165px !important;
+}
+.result-title {
+  margin-bottom: 15px;
+}
+
+.range-price-content {
+  margin-top: 10px;
+}
+
+.search-button{
+  width: 100%;
+  padding: 2px;
+  border-radius: 5px;
+  margin-top: 10px;
+  border: 1px solid black;
+  transition: 0.4s;
+  background-color: #345DBB;
+  color: #fff;
+}
+
+.search-button:hover {
+  background-color: var(--primary-color);
+}
+
+.product-item img{
+  width: 250px;
+  height: 220px;
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+.product-price {
+  padding: 5px 5px 10px 5px;
+}
+
+.product-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 5px;
+  padding: 0 4px;
+  font-size: smaller;
+  height: 32.5px;
+}
+
+.search-option{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.search-option > form > button {
+  padding: 5px;
+  border-radius: 5px;
+  background-color: #345DBB;
+  border: 1.5px solid #f5f5f5;
+  color: white;
+  transition: .3s;
+}
+
+.pagination {
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.search-option > form > button:hover {
+  background-color: var(--primary-color);
+}
+
+.search-option input {
+  width: 300px;
+  padding: 5px;
+  border-radius: 5px;
+  border: 1.5px solid #f5f5f5;
+}
+
+.search-option select {
+  width: 100px;
+  padding: 5px;
+  border-radius: 5px;
+}
+
+.product-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.product-price i:hover {
+  cursor: pointer;
+  color: var(--primary-color);
+}
+
+.product-price span {
+  font-size:16px;
+}
+
+.product-price i {
+  font-size:16px;
+}
+
+.range-slider {
+  position: relative;
+  width: 300px; /* Độ rộng của thanh trượt */
+}
+
+.slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 10px; /* Chiều cao của thanh trượt */
+  background: #d3d3d3; /* Màu nền của thanh trượt */
+  outline: none;
+  opacity: 0.7;
+  -webkit-transition: .2s;
+  transition: opacity .2s;
+  position: absolute;
+  top: 0;
+}
+
+.slider:hover {
+  opacity: 1;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px; /* Chiều rộng của nút kéo */
+  height: 20px; /* Chiều cao của nút kéo */
+  background: #4CAF50; /* Màu của nút kéo */
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 20px; /* Chiều rộng của nút kéo */
+  height: 20px; /* Chiều cao của nút kéo */
+  background: #4CAF50; /* Màu của nút kéo */
+  cursor: pointer;
+}
+
+
+.cart-hover{
+  display: none;
+  position: absolute;
+  background-color: #f9f9f9;
+  min-width: 70px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 10;
+  margin-left: -70px;
+  margin-top: -148px;
+}
+
+.cart-hover li {
+  color: black;
+  padding: 5px;
+  text-decoration: none;
+  display: block;
+  cursor: pointer;
+}
+
+.cart-hover li:hover {
+  background-color: #f1f1f1;
+}
+
+.cart-hover-box {
+  display: flex;
+}
+
+.cart-hover-box:hover .cart-hover {
+  display: block;
+}
+.product-price span::after {
+  content: 'VNĐ';
+  font-size: 0.8rem;
+  color: #777;
+  margin-left: 4px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.product-price span {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #e53935;
+}
+.search-option button {
+  background: #ff7352 !important;
+}
+

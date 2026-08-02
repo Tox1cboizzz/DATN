@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+</head>
+
+<body>
+  <footer th:fragment="footer">
+    <style>
+      .premium-footer {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding-top: 80px;
+        font-family: 'Outfit', sans-serif;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Decorative light blobs */
+      .premium-footer::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        left: -100px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(0, 210, 132, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      .premium-footer::after {
+        content: '';
+        position: absolute;
+        bottom: -150px;
+        right: -50px;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      .footer-grid {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 40px;
+        padding: 0 40px;
+      }
+
+      .footer-col h3 {
+        font-weight: 800;
+        font-size: 1.25rem;
+        margin-bottom: 25px;
+        color: #ffffff;
+        letter-spacing: 0.5px;
+        position: relative;
+        display: inline-block;
+      }
+
+      .footer-col h3::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        left: 0;
+        width: 30px;
+        height: 3px;
+        background: #00d284;
+        border-radius: 2px;
+      }
+
+      .footer-col p {
+        margin-bottom: 15px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+        transition: color 0.3s ease;
+      }
+
+      .footer-col p:hover {
+        color: #ffffff;
+      }
+
+      .footer-col i.contact-icon {
+        color: #00d284;
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+      }
+
+      .footer-col a {
+        color: #94a3b8;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .footer-col a:hover {
+        color: #00d284;
+        transform: translateX(5px);
+      }
+
+      /* Social Icons */
+      .social-wrapper {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .social-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .social-icon:hover {
+        color: #ffffff;
+        transform: translateY(-5px) scale(1.1);
+      }
+
+      .social-icon.fb:hover {
+        background: #1877F2;
+        border-color: #1877F2;
+        box-shadow: 0 5px 15px rgba(24, 119, 242, 0.4);
+      }
+
+      .social-icon.ig:hover {
+        background: #E4405F;
+        border-color: #E4405F;
+        box-shadow: 0 5px 15px rgba(228, 64, 95, 0.4);
+      }
+
+      .social-icon.tw:hover {
+        background: #1DA1F2;
+        border-color: #1DA1F2;
+        box-shadow: 0 5px 15px rgba(29, 161, 242, 0.4);
+      }
+
+      .social-icon.tk:hover {
+        background: #000000;
+        border-color: #333333;
+        box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+      }
+
+      /* Footer Bottom */
+      .footer-bottom {
+        max-width: 1400px;
+        margin: 60px auto 0;
+        padding: 25px 40px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #64748b;
+        font-size: 0.9rem;
+      }
+
+      .payment-methods {
+        display: flex;
+        gap: 10px;
+      }
+
+      .payment-methods img {
+        height: 24px;
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+      }
+
+      .payment-methods img:hover {
+        opacity: 1;
+      }
+
+      @media (max-width: 991px) {
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .footer-bottom {
+          flex-direction: column;
+          gap: 15px;
+          text-align: center;
+        }
+      }
+    </style>
+
+    <div class="premium-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>
+            <i class="fa-solid fa-gem me-2" style="color: #00d284;"></i> NHOMSU FASHION
+          </h3>
+          <p class="mt-4"><i class="fa-solid fa-location-dot contact-icon"></i> Tòa nhà FPT Polytechnic, Phố Trịnh Văn
+            Bô, Nam Từ Liêm, HN</p>
+          <p><i class="fa-solid fa-phone contact-icon"></i> Hotline: 0866884936</p>
+          <p><i class="fa-solid fa-envelope contact-icon"></i> support@nhomsu.com</p>
+
+          <div class="social-wrapper">
+            <a href="#" class="social-icon fb"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="social-icon ig"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-icon tw"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#" class="social-icon tk"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Về Chúng Tôi</h3>
+          <p><a href="/info"><i class="fa-solid fa-angle-right small"></i> Về Nhomsu</a></p>
+          <p><a href="/contact"><i class="fa-solid fa-angle-right small"></i> Liên hệ</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Tuyển dụng</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Tạp chí thời trang</a></p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Khách Hàng</h3>
+          <p><a href="/order/list"><i class="fa-solid fa-angle-right small"></i> Theo dõi đơn hàng</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Hướng dẫn chọn size</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Câu hỏi thường gặp</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Chính sách VIP</a></p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Chính Sách</h3>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Chính sách đổi trả</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Điều kiện bảo hành</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Chính sách bảo mật</a></p>
+          <p><a href="#"><i class="fa-solid fa-angle-right small"></i> Điều khoản dịch vụ</a></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Nhomsu Fashion. Tuyệt tác thời trang tại Việt Nam. All rights reserved.</div>
+        <div class="payment-methods">
+          <!-- Placeholder for payment icons if needed -->
+          Thanh toán an toàn bảo mật.
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>
