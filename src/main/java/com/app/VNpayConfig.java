@@ -8,13 +8,18 @@ import java.util.Formatter;
 
 public class VNpayConfig {
 
-    public static final String VNP_TMNCODE = "8R491IOR";
-    public static final String VNP_HASHSECRET = "7CKJLL1YUR6T5ROB5T7RPJ0S6AYNVJXE";
+    public static final String VNP_TMNCODE = "MNXD9Y68";
+
+    public static final String VNP_HASHSECRET = "SOBAQWTHHRUWVNJMHEQCKIBWDSTKBGUI";
+
     public static final String VNP_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
 
     public static final String VNP_VERSION = "2.1.0";
+
     public static final String VNP_COMMAND = "pay";
+
     public static final String VNP_CURRCODE = "VND";
+
     public static final String VNP_LOCALE = "vn";
 
     public static final String VNP_RETURNURL = "http://localhost:8080/pay/vnpay/return";

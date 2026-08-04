@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
+import org.springframework.transaction.annotation.Transactional;
 import com.app.dao.*;
 import com.app.dto.OrderDTO;
 import com.app.dto.OrderDetailDTO;
@@ -50,6 +50,8 @@ public class OrderServiceImpl implements OrderService {
     Date start = Date.from(startDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     Date end = Date.from(endDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
+    @Transactional
+    @Override
     public Order create(JsonNode orderData) {
         ObjectMapper mapper = new ObjectMapper();
         OrderDTO orderDTO = mapper.convertValue(orderData, OrderDTO.class);
@@ -57,10 +59,15 @@ public class OrderServiceImpl implements OrderService {
         Order order = new Order();
         order.setPhoneNumber(orderDTO.getPhoneNumber());
         order.setAddress(orderDTO.getAddress());
-        if (orderDTO.getPaymentMethod().equalsIgnoreCase("COD")) {
+        String paymentMethod = orderDTO.getPaymentMethod();
+
+        if ("COD".equalsIgnoreCase(paymentMethod)) {
+            order.setPay(false);
+        } else if ("VNPAY".equalsIgnoreCase(paymentMethod)) {
+            // Chưa thanh toán, chờ VNPay callback
             order.setPay(false);
         } else {
-            order.setPay(true);
+            order.setPay(false);
         }
         order.setCreateDate(new Date(orderDTO.getOrderDate()));
         order.setStatus("Đã đặt");
@@ -201,4 +208,24 @@ public class OrderServiceImpl implements OrderService {
         return dao.getRevenueByDateRange(start, end);
     }
 
+    @Override
+    public void updatePaymentStatus(Long orderId, boolean paid) {
+
+        Optional<Order> optional = dao.findById(orderId);
+
+        if (optional.isPresent()) {
+
+            Order order = optional.get();
+
+            order.setPay(paid);
+
+            if (paid) {
+                order.setStatus("Đã thanh toán");
+            } else {
+                order.setStatus("Thanh toán thất bại");
+            }
+
+            dao.save(order);
+        }
+    }
 }

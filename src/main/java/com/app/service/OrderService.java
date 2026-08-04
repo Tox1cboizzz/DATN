@@ -27,4 +27,5 @@ public interface OrderService {
 
 	List<Object[]> getRevenueForAWeek(Date start, Date end);
 
+    void updatePaymentStatus(Long orderId, boolean paid);
 }

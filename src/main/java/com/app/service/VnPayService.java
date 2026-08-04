@@ -34,6 +34,14 @@ public class VnPayService {
         vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
         vnp_Params.put("vnp_CreateDate", vnp_CreateDate);
 
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.MINUTE, 15);
+
+        String vnp_ExpireDate = new SimpleDateFormat("yyyyMMddHHmmss")
+                .format(calendar.getTime());
+
+        vnp_Params.put("vnp_ExpireDate", vnp_ExpireDate);
+
         // Sắp xếp và tạo Query String + Hash Data
         List<String> fieldNames = new ArrayList<>(vnp_Params.keySet());
         Collections.sort(fieldNames);
