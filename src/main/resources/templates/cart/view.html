@@ -248,6 +248,7 @@
 								phẩm</a>
 						</div>
 						<div class="item-meta mb-2">
+							<span class="badge bg-light text-dark border me-2">Màu: [[${item.size.color != null ? item.size.color.name : 'Mặc định'}]]</span>
 							<span class="badge bg-light text-dark border me-2">Size: [[${item.size.size}]]</span>
 							<span class="text-muted small">Kho: [[${item.size.quantity}]]</span>
 						</div>
@@ -255,6 +256,7 @@
 							<form th:action="@{/cart/remove}" method="post" class="d-inline">
 								<input type="hidden" name="productId" th:value="${item.product.id}">
 								<input type="hidden" name="sizeId" th:value="${item.size.id}">
+								<input type="hidden" name="colorId" th:value="${item.size.color != null ? item.size.color.id : 0}">
 								<button type="submit" class="btn btn-sm text-danger p-0">Xóa</button>
 							</form>
 						</div>
@@ -285,12 +287,13 @@
 						<form th:action="@{/cart/update}" method="post" class="d-flex align-items-center">
 							<input type="hidden" name="productId" th:value="${item.product.id}">
 							<input type="hidden" name="sizeId" th:value="${item.size.id}">
+							<input type="hidden" name="colorId" th:value="${item.size.color != null ? item.size.color.id : 0}">
 							<input type="hidden" name="size" th:value="${item.size.size}">
 
 							<div class="qty-container">
 								<button type="button" class="qty-btn" onclick="updateQty(this, -1)">-</button>
 								<input type="number" name="quantity" th:value="${item.quantity}" class="qty-input"
-									min="1" th:max="${item.size.quantity}" readonly>
+								       min="1" th:max="${item.size.quantity}" readonly>
 								<button type="button" class="qty-btn" onclick="updateQty(this, 1)">+</button>
 							</div>
 
@@ -302,6 +305,7 @@
 						<form th:action="@{/cart/remove}" method="post">
 							<input type="hidden" name="productId" th:value="${item.product.id}">
 							<input type="hidden" name="sizeId" th:value="${item.size.id}">
+							<input type="hidden" name="colorId" th:value="${item.size.color != null ? item.size.color.id : 0}">
 							<button type="submit" class="btn btn-light text-danger btn-sm rounded-circle" title="Xóa">
 								<i class="fa-solid fa-xmark"></i>
 							</button>

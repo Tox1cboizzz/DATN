@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.app.dao.ColorDAO;
 
 import com.app.dao.CategoryDAO;
 import com.app.dao.ProductDAO;
@@ -58,6 +59,9 @@ public class ProductController {
 
 	@Autowired
 	HttpSession session;
+
+	@Autowired
+	ColorDAO colorDAO;
 
 	// Lưu giỏ hàng trong session
 	@ModelAttribute("cart")
@@ -258,8 +262,16 @@ public class ProductController {
 					+ description.replaceAll("\\.\\s*", ".- ").replaceAll("- $", "").replaceAll("\\.", "<br>");
 		}
 
+		// Lấy danh sách màu duy nhất từ các size của sản phẩm
+		List<com.app.entity.Color> colors = sizes.stream()
+				.map(ProductSize::getColor)
+				.filter(java.util.Objects::nonNull)
+				.distinct()
+				.collect(Collectors.toList());
+
 		model.addAttribute("product", product);
 		model.addAttribute("sizes", sizes);
+		model.addAttribute("colors", colors);
 		model.addAttribute("relatedProducts", relatedProducts);
 		model.addAttribute("reviews", reviews);
 		model.addAttribute("averageRating", averageRating);
