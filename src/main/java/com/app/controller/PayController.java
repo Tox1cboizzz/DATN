@@ -3,6 +3,7 @@ package com.app.controller;
 import com.app.VNpayConfig;
 import com.app.service.OrderService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,12 +27,18 @@ import java.util.*;
 public class PayController {
 
     @Autowired
+    private HttpSession session;
+
+    @Autowired
     private OrderService orderService;
 
     @GetMapping("/vnpay/return")
+
     public String vnpayReturn(@RequestParam Map<String, String> params,
                               HttpServletRequest request,
                               Model model) {
+        System.out.println("===== VNPAY CALLBACK =====");
+        System.out.println(params);
 
         String secureHash = params.get("vnp_SecureHash");
 
@@ -78,6 +85,9 @@ public class PayController {
             // Cập nhật trạng thái đơn
             orderService.updatePaymentStatus(orderId, true);
 
+            // Xóa giỏ hàng sau khi thanh toán thành công
+            session.removeAttribute("cart");
+
             model.addAttribute("message", "Thanh toán VNPAY thành công!");
 
         } else {
@@ -88,6 +98,6 @@ public class PayController {
                     "Thanh toán thất bại! Mã lỗi: " + responseCode);
         }
 
-        return "cart/view";
+        return "redirect:/order/detail/" + orderId + "?vnp_ResponseCode=" + responseCode;
     }
 }

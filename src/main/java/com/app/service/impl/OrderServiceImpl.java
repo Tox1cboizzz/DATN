@@ -209,6 +209,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public void updatePaymentStatus(Long orderId, boolean paid) {
 
         Optional<Order> optional = dao.findById(orderId);
@@ -217,15 +218,66 @@ public class OrderServiceImpl implements OrderService {
 
             Order order = optional.get();
 
-            order.setPay(paid);
-
-            if (paid) {
-                order.setStatus("Đã thanh toán");
-            } else {
-                order.setStatus("Thanh toán thất bại");
+            // Nếu đơn đã thanh toán thành công rồi thì không cho ghi đè nữa
+            // (tránh trường hợp callback VNPay bị gọi lặp lại)
+            if (Boolean.TRUE.equals(order.getPay())) {
+                System.out.println("Đơn hàng " + orderId + " đã được xử lý trước đó, bỏ qua callback lặp.");
+                return;
             }
 
-            dao.save(order);
+            if (paid) {
+
+                order.setPay(true);
+                order.setStatus("Đã đặt");
+
+                dao.save(order);
+
+                // trừ kho sau khi thanh toán thành công
+                subtractStock(order);
+
+            } else {
+
+                order.setPay(false);
+                order.setStatus("Thanh toán thất bại");
+
+                dao.save(order);
+            }
+        }
+    }
+    @Transactional
+    @Override
+    public void subtractStock(Order order) {
+
+        List<OrderDetail> details = ddao.findByOrder(order);
+
+        for (OrderDetail detail : details) {
+
+            Long productId = Long.valueOf(detail.getProduct().getId());
+            String size = detail.getSize();
+            int orderQty = detail.getQuantity();
+
+            List<ProductSize> sizes = productSizeDAO.findByProductId(productId);
+
+            ProductSize ps = sizes.stream()
+                    .filter(s -> {
+                        String colorName = s.getColor() != null ? s.getColor().getName() : null;
+
+                        String composite =
+                                (colorName != null && !colorName.isEmpty())
+                                        ? colorName + " - " + s.getSize()
+                                        : s.getSize();
+
+                        return composite.equals(size) || s.getSize().equals(size);
+                    })
+                    .findFirst()
+                    .orElseThrow(() ->
+                            new RuntimeException("Không tìm thấy ProductSize"));
+
+            int remain = ps.getQuantity() - orderQty;
+
+            ps.setQuantity(Math.max(remain, 0));
+
+            productSizeDAO.save(ps);
         }
     }
 }
