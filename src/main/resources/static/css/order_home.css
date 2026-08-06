@@ -95,9 +95,6 @@ button:disabled {
   opacity: 0.5;
 }
 
-.feedback-modal {
-  display: none !important;
-}
 
 .feedback-modal.active {
   display: block !important;

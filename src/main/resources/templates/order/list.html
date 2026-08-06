@@ -6,7 +6,7 @@
 </head>
 
 <body class="bg-light">
-
+<input type="hidden" id="review-username" th:value="${#authentication.name}">
 <style>
 	/* Thanh Tab trượt ngang */
 	.order-tabs-container {
@@ -152,6 +152,67 @@
 		opacity: 0.5;
 		margin-bottom: 20px;
 	}
+    /* === Override CSS cũ, làm lại giao diện modal đánh giá === */
+    .feedback-container {
+        width: 100% !important;
+        max-width: 600px !important;
+        height: auto !important;
+        max-height: 80vh !important;
+        padding: 0 !important;
+        overflow-y: auto !important;
+    }
+
+    .feedback-detail {
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+        gap: 15px !important;
+        padding: 15px !important;
+        border-bottom: 1px solid #eee !important;
+    }
+
+    .feedback-detail img {
+        width: 60px !important;
+        height: 60px !important;
+        object-fit: cover !important;
+        border-radius: 8px !important;
+        border: 1px solid #eee !important;
+        flex-shrink: 0;
+    }
+
+    .feedback-detail textarea {
+        width: 100% !important;
+        font-size: 14px !important;
+        resize: vertical;
+        min-height: 70px;
+    }
+
+    .feedback-detail button {
+        width: auto !important;
+        height: auto !important;
+        padding: 6px 16px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        background-color: #0d6efd !important;
+        color: #fff !important;
+        border-radius: 6px !important;
+    }
+
+    .feedback-detail .rating {
+        display: inline-flex !important;
+        flex-direction: row-reverse !important;
+        left: 0 !important;
+        gap: 2px;
+    }
+
+    .feedback-detail .rating label {
+        float: none !important;
+    }
+
+    .feedback-detail .w-100 {
+        flex: 1;
+        min-width: 0;
+    }
 </style>
 
 <div id="flash-message" th:if="${message}" class="alert alert-success shadow-sm" role="alert"
@@ -328,12 +389,12 @@
 
 </div>
 
-<div class="feedback-modal w3-modal" style="padding-top: 50px; background: rgba(0,0,0,0.6);">
-	<div class="w3-modal-content w3-animate-zoom feedback-container shadow-lg" style="max-width: 600px;">
-		<div class="modal-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
-			<h5 class="m-0 fw-bold">Đánh giá sản phẩm</h5>
-			<i class="fa-solid fa-xmark feedback-close fs-4" style="cursor: pointer;"></i>
-		</div>
+<div class="feedback-modal w3-modal" style="padding-top: 50px; background: rgba(0,0,0,0.6); z-index: 1000;">
+    <div class="w3-modal-content w3-animate-zoom feedback-container shadow-lg" style="max-width: 600px;">
+        <div class="modal-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="m-0 fw-bold">Đánh giá sản phẩm</h5>
+            <i class="fa-solid fa-xmark feedback-close fs-4" style="cursor: pointer;"></i>
+        </div>
 
 		<div id="feedback-items" style="max-height: 70vh; overflow-y: auto;">
 		</div>
@@ -364,7 +425,7 @@
 		});
 
 		// --- XỬ LÝ MODAL ĐÁNH GIÁ (GIỮ NGUYÊN LOGIC CŨ, CHỈ CHỈNH UI HTML APPEND) ---
-		$('.feedback-btn').on('click', function () {
+		$('.btn-feedback').on('click', function () {
 			var orderId = $(this).data('order-id');
 			// Show loading hoặc gì đó nếu muốn
 			$.ajax({
@@ -378,27 +439,27 @@
 						$('#no-feedback-message').addClass('d-none');
 						response.forEach(function (item) {
 							// HTML Cập nhật mới cho đẹp
-							var html = `
-                                    <div class="feedback-detail">
-                                        <img alt="product" src="/images/${item.product.image}">
-                                        <div class="w-100">
-                                            <b class="text-dark">${item.product.name}</b>
-                                            <input type="hidden" value="${item.product.id}" class="review-product-id">
-                                            <div class="rating my-2">
-                                                <input type="radio" id="star5_${item.product.id}" name="rating_${item.product.id}" value="5" /><label for="star5_${item.product.id}"></label>
-                                                <input type="radio" id="star4_${item.product.id}" name="rating_${item.product.id}" value="4" /><label for="star4_${item.product.id}"></label>
-                                                <input type="radio" id="star3_${item.product.id}" name="rating_${item.product.id}" value="3" /><label for="star3_${item.product.id}"></label>
-                                                <input type="radio" id="star2_${item.product.id}" name="rating_${item.product.id}" value="2" /><label for="star2_${item.product.id}"></label>
-                                                <input type="radio" id="star1_${item.product.id}" name="rating_${item.product.id}" value="1" /><label for="star1_${item.product.id}"></label>
-                                            </div>
-                                            <textarea class="form-control review-textarea" placeholder="Hãy chia sẻ nhận xét của bạn..." rows="3"></textarea>
-                                            <div class="text-end mt-2">
-                                                <button class="btn btn-sm btn-primary send-review-btn" data-product-id="${item.product.id}">
-                                                    <i class="fa-regular fa-paper-plane"></i> Gửi đánh giá
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>`;
+                            var html = `
+    <div class="feedback-detail">
+        <img alt="product" src="/images/${item.productImage}">
+        <div class="w-100">
+            <b class="text-dark">${item.productName}</b>
+            <input type="hidden" value="${item.productId}" class="review-product-id">
+            <div class="rating my-2">
+                <input type="radio" id="star5_${item.productId}" name="rating_${item.productId}" value="5" /><label for="star5_${item.productId}"></label>
+                <input type="radio" id="star4_${item.productId}" name="rating_${item.productId}" value="4" /><label for="star4_${item.productId}"></label>
+                <input type="radio" id="star3_${item.productId}" name="rating_${item.productId}" value="3" /><label for="star3_${item.productId}"></label>
+                <input type="radio" id="star2_${item.productId}" name="rating_${item.productId}" value="2" /><label for="star2_${item.productId}"></label>
+                <input type="radio" id="star1_${item.productId}" name="rating_${item.productId}" value="1" /><label for="star1_${item.productId}"></label>
+            </div>
+            <textarea class="form-control review-textarea" placeholder="Hãy chia sẻ nhận xét của bạn..." rows="3"></textarea>
+            <div class="text-end mt-2">
+                <button class="btn btn-sm btn-primary send-review-btn" data-product-id="${item.productId}">
+                    <i class="fa-regular fa-paper-plane"></i> Gửi đánh giá
+                </button>
+            </div>
+        </div>
+    </div>`;
 							$('#feedback-items').append(html);
 						});
 					}
@@ -430,21 +491,26 @@
 			}
 
 			// Giả lập gửi thành công (Thay bằng code ajax thật của bạn)
-			$.ajax({
-				url: '/order/review',
-				type: 'POST',
-				headers: { 'X-CSRF-TOKEN': $('[name="_csrf"]').val() },
-				data: JSON.stringify({ productId: productId, username: username, rating: rating, comment: comment }),
-				contentType: 'application/json',
-				success: function (response) {
-					alert('Cảm ơn bạn đã đánh giá!');
-					// Xóa item đã đánh giá khỏi view
-					$(`button[data-product-id="${productId}"]`).closest('.feedback-detail').slideUp();
-				},
-				error: function (xhr) {
-					alert('Lỗi: ' + xhr.responseText);
-				}
-			});
+            $.ajax({
+                url: '/order/review',
+                type: 'POST',
+                headers: { 'X-CSRF-TOKEN': $('[name="_csrf"]').val() },
+                data: JSON.stringify({ productId: productId, username: username, rating: rating, comment: comment }),
+                contentType: 'application/json',
+                success: function (response) {
+                    // Xóa item đã đánh giá khỏi view
+                    $(`button[data-product-id="${productId}"]`).closest('.feedback-detail').slideUp(300, function () {
+                        $(this).remove();
+                        // Nếu không còn sản phẩm nào cần đánh giá thì tự đóng modal
+                        if ($('#feedback-items .feedback-detail').length === 0) {
+                            $('.feedback-modal').hide();
+                        }
+                    });
+                },
+                error: function (xhr) {
+                    alert('Lỗi: ' + xhr.responseText);
+                }
+            });
 		});
 
 		// Auto hide flash msg

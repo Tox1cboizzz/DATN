@@ -1,10 +1,12 @@
 package com.app.controller;
 
+import com.app.dao.FeedbackDAO;
 import com.app.dao.OrderDAO;
-import com.app.dto.OrderDetailDTO;
 import com.app.dto.ReviewDTO;
+import com.app.dto.ReviewableProductDTO;
 import com.app.entity.FeedBacks;
 import com.app.entity.Order;
+import com.app.service.AccountService;
 import com.app.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,108 +30,113 @@ import java.util.stream.Collectors;
 @RequestMapping("order")
 public class OrderController {
 
-	@Autowired
-	OrderService orderService;
+    @Autowired
+    OrderService orderService;
+
+    @Autowired
+    ProductService productService;
+
+    @Autowired
+    OrderDAO orderDAO;
+
+    @Autowired
+    FeedbackDAO feedbackDAO;
+
+    @Autowired
+    AccountService accountService;
 
 
-	@Autowired
-	ProductService productService;
+    @RequestMapping("list")
+    public String list(Model model, HttpServletRequest request) {
+        String username = request.getRemoteUser();
 
-	@Autowired
-	OrderDAO orderDAO;
+        model.addAttribute("pendingOrders", orderService.findByUsername(username, "Đã đặt"));
+        model.addAttribute("confirmedOrders", orderService.findByUsername(username, "Đã xác nhận"));
+        model.addAttribute("deliveredOrders", orderService.findByUsername(username, "Đang giao"));
+        model.addAttribute("completedOrders", orderService.findByUsername(username, "Hoàn thành"));
+        model.addAttribute("cancelOrders", orderService.findByUsername(username, "Đã hủy"));
 
+        return "order/list";
+    }
 
-	@RequestMapping("list")
-	public String list(Model model, HttpServletRequest request) {
-		String username = request.getRemoteUser();
+    @RequestMapping("checkout")
+    public String checkout() {
+        return "order/checkout";
+    }
 
-		model.addAttribute("pendingOrders", orderService.findByUsername(username, "Đã đặt"));
-		model.addAttribute("confirmedOrders", orderService.findByUsername(username, "Đã xác nhận"));
-		model.addAttribute("deliveredOrders", orderService.findByUsername(username, "Đang giao"));
-		model.addAttribute("completedOrders", orderService.findByUsername(username, "Hoàn thành"));
-		model.addAttribute("cancelOrders", orderService.findByUsername(username, "Đã hủy"));
+    @RequestMapping("detail/{id}")
+    public String detail(@PathVariable("id") Long id, Model model) {
 
-		return "order/list";
-	}
+        model.addAttribute("order", orderService.findById(id));
+        return "order/detail";
+    }
 
-	@RequestMapping("checkout")
-	public String checkout() {
-		return "order/checkout";
-	}
+    @PostMapping("/cancel/{id}")
+    public String cancelOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            Order order = orderService.findById(id);
+            if (order == null) {
+                redirectAttributes.addFlashAttribute("message", "Đơn hàng không tồn tại.");
+                return "redirect:/order/list";
+            }
 
-	@RequestMapping("detail/{id}")
-	public String detail(@PathVariable("id") Long id, Model model) {
+            // Danh sách trạng thái được phép hủy:
+            List<String> cancellable = Arrays.asList("Đã đặt", "Đã xác nhận");
 
-		model.addAttribute("order", orderService.findById(id));
-		return "order/detail";
-	}
+            if (!cancellable.contains(order.getStatus())) {
+                redirectAttributes.addFlashAttribute(
+                        "message",
+                        "Không thể hủy đơn hàng ở trạng thái: " + order.getStatus()
+                );
+                return "redirect:/order/list";
+            }
 
-	@PostMapping("/cancel/{id}")
-	public String cancelOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-		try {
-			Order order = orderService.findById(id);
-			if (order == null) {
-				redirectAttributes.addFlashAttribute("message", "Đơn hàng không tồn tại.");
-				return "redirect:/order/list";
-			}
+            order.setStatus("Đã hủy");
+            orderDAO.save(order);
 
-			// Danh sách trạng thái được phép hủy:
-			List<String> cancellable = Arrays.asList("Đã đặt", "Đã xác nhận");
+            redirectAttributes.addFlashAttribute("message", "Hủy đơn hàng thành công.");
+            return "redirect:/order/list";
 
-			if (!cancellable.contains(order.getStatus())) {
-				redirectAttributes.addFlashAttribute(
-						"message",
-						"Không thể hủy đơn hàng ở trạng thái: " + order.getStatus()
-				);
-				return "redirect:/order/list";
-			}
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("message", "Lỗi khi hủy đơn hàng: " + e.getMessage());
+            return "redirect:/order/list";
+        }
+    }
 
-			order.setStatus("Đã hủy");
-			orderDAO.save(order);
+    // Endpoint để lấy danh sách sản phẩm cần đánh giá
+    @GetMapping("/reviews/{orderId}")
+    public ResponseEntity<List<ReviewableProductDTO>> getReviewableProducts(@PathVariable Long orderId) {
+        try {
+            Order order = orderService.findById(orderId);
+            if (order == null || !"Hoàn thành".equals(order.getStatus())) {
+                return ResponseEntity.badRequest().body(Collections.emptyList());
+            }
+            List<ReviewableProductDTO> reviewableProducts = order.getOrderDetails().stream()
+                    .map(detail -> new ReviewableProductDTO(
+                            detail.getProduct().getId(),
+                            detail.getProduct().getName(),
+                            detail.getProduct().getImage()
+                    ))
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(reviewableProducts);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Collections.emptyList());
+        }
+    }
 
-			redirectAttributes.addFlashAttribute("message", "Hủy đơn hàng thành công.");
-			return "redirect:/order/list";
-
-		} catch (Exception e) {
-			redirectAttributes.addFlashAttribute("message", "Lỗi khi hủy đơn hàng: " + e.getMessage());
-			return "redirect:/order/list";
-		}
-	}
-
-//	// Endpoint để lấy danh sách sản phẩm cần đánh giá
-//	@GetMapping("/reviews/{orderId}")
-//	public ResponseEntity<List<OrderDetailDTO>> getReviewableProducts(@PathVariable Long orderId) {
-//		try {
-//			Order order = orderService.findById(orderId);
-//			if (order == null || !order.getStatus().equals("completed")) {
-//				return ResponseEntity.badRequest().body(Collections.emptyList());
-//			}
-//			List<OrderDetailDTO> reviewableProducts = order.getOrderDetails().stream()
-//					.map(detail -> new OrderDetailDTO(
-//							detail.getProduct().getId(),
-//							detail.getProduct().getName(),
-//							detail.getProduct().getImage()
-//					))
-//					.collect(Collectors.toList());
-//			return ResponseEntity.ok(reviewableProducts);
-//		} catch (Exception e) {
-//			return ResponseEntity.status(500).body(Collections.emptyList());
-//		}
-//	}
-
-//	// Endpoint để gửi đánh giá
-//	@PostMapping("/review")
-//	public ResponseEntity<String> submitReview(@RequestBody ReviewDTO reviewDTO) {
-//		try {
-//			FeedBacks review = new FeedBacks();
-//			review.setProduct(productService.findById(reviewDTO.getProductId()));
-//			review.setAccount(reviewDTO.getUsername());
-//			review.setRating(reviewDTO.getRating());
-//			review.setComment(reviewDTO.getComment());
-//			reviewService.save(review);
-//			return ResponseEntity.ok("Gửi đánh giá thành công.");
-//		} catch (Exception e) {
-//			return ResponseEntity.status(500).body("Lỗi khi gửi đánh giá: " + e.getMessage());
-//		}
-//	}
+    // Endpoint để gửi đánh giá
+    @PostMapping("/review")
+    public ResponseEntity<String> submitReview(@RequestBody ReviewDTO reviewDTO) {
+        try {
+            FeedBacks review = new FeedBacks();
+            review.setProduct(productService.findById(reviewDTO.getProductId()).orElse(null));
+            review.setAccount(accountService.findByUsername(reviewDTO.getUsername()));
+            review.setStar(reviewDTO.getRating());
+            review.setReview(reviewDTO.getComment());
+            feedbackDAO.save(review);
+            return ResponseEntity.ok("Gửi đánh giá thành công.");
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Lỗi khi gửi đánh giá: " + e.getMessage());
+        }
+    }
 }
