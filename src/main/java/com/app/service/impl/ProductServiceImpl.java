@@ -2,8 +2,10 @@ package com.app.service.impl;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.app.dao.ProductSizeDAO;
+import com.app.dto.BestSellerDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -79,5 +81,17 @@ public class ProductServiceImpl implements ProductService {
 		em.createNativeQuery("DELETE FROM product_size").executeUpdate();
 		em.createNativeQuery("DELETE FROM products").executeUpdate();
 	}
+
+    @Override
+    public List<BestSellerDTO> findBestSellingProductsWithStats() {
+        List<Object[]> rows = pdao.findBestSellingProductsWithStats();
+        return rows.stream()
+                .map(row -> new BestSellerDTO(
+                        (Product) row[0],
+                        (Long) row[1],
+                        (Long) row[2]
+                ))
+                .collect(Collectors.toList());
+    }
 
 }

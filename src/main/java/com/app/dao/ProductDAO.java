@@ -18,6 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 public interface ProductDAO extends JpaRepository<Product, Integer> {
         List<Product> findTop8ByOrderByCreateDateDesc();
 
+        @Query("SELECT p, SUM(od.quantity), " +
+                "(SELECT COUNT(f) FROM FeedBacks f WHERE f.product = p) " +
+                "FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
+                "GROUP BY p ORDER BY SUM(od.quantity) DESC")
+        List<Object[]> findBestSellingProductsWithStats();
+
         @Query("SELECT p FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
                         "GROUP BY p ORDER BY SUM(od.quantity) DESC")
         List<Product> findBestSellingProducts();
@@ -83,5 +89,8 @@ public interface ProductDAO extends JpaRepository<Product, Integer> {
         @org.springframework.transaction.annotation.Transactional
         @Query("UPDATE Product p SET p.discountRate = :rate")
         void updateGlobalDiscount(@org.springframework.data.repository.query.Param("rate") java.math.BigDecimal rate);
+
+    @Query("SELECT od.product.id, SUM(od.quantity) FROM OrderDetail od GROUP BY od.product.id")
+    List<Object[]> countSoldByProduct();
 
 }

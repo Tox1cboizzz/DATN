@@ -661,28 +661,48 @@
       </div>
 
       <!-- BEST SELLERS -->
-      <div class="mt-5 pt-4">
-         <h2 class="section-title"><span>Sản Phẩm Bán Chạy</span></h2>
-         <div class="home-products-grid">
-            <div th:each="product : ${bestSellers}">
+
+       <div class="home-products-grid">
+           <div th:each="item : ${bestSellers}">
                <div class="hx-card">
-                  <div class="hx-badge hx-badge-hot">HOT</div>
-                  <div class="hx-img-box">
-                     <a th:href="@{'/product/' + ${product.id}}">
-                        <img th:src="${'/images/' + product.image}" alt="Product">
-                     </a>
-                     <a th:href="@{'/product/' + ${product.id}}" class="hx-overlay-btn"><i
-                           class="fa-solid fa-fire"></i></a>
-                  </div>
-                  <div class="hx-details">
-                     <a th:href="@{'/product/' + ${product.id}}" class="hx-title" th:text="${product.name}"></a>
-                     <div class="hx-price"
-                        th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
-                  </div>
+                   <div class="hx-badge hx-badge-hot">HOT</div>
+
+                   <div class="hx-img-box">
+                       <a th:href="@{'/product/' + ${item.product.id}}">
+                           <img th:src="${'/images/' + item.product.image}" alt="Product">
+                       </a>
+
+                       <a th:href="@{'/product/' + ${item.product.id}}" class="hx-overlay-btn">
+                           <i class="fa-solid fa-fire"></i>
+                       </a>
+                   </div>
+
+                   <div class="hx-details">
+                       <a
+                               th:href="@{'/product/' + ${item.product.id}}"
+                               class="hx-title"
+                               th:text="${item.product.name}">
+                       </a>
+
+                       <div class="hx-price"
+                            th:text="${#numbers.formatDecimal(item.product.price,0,'COMMA',0,'POINT')} + ' ₫'">
+                       </div>
+
+                       <div class="hx-stats"
+                            style="font-size:0.8rem;color:#888;margin-top:4px;">
+                           <i class="fa-solid fa-bag-shopping"></i>
+                           Đã bán
+                           <span th:text="${item.soldCount}"></span>
+
+                           <span class="ms-2">
+                <i class="fa-solid fa-star" style="color:#ffc107;"></i>
+                <span th:text="${item.reviewCount}"></span>
+                đánh giá
+            </span>
+                       </div>
+                   </div>
                </div>
-            </div>
-         </div>
-      </div>
+
 
       <!-- NEWSLETTER -->
       <div class="VIP-newsletter">
@@ -700,7 +720,6 @@
             </div>
          </div>
       </div>
-
    </div>
 
 

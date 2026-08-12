@@ -15,6 +15,10 @@ public interface FeedbackDAO extends JpaRepository<FeedBacks, Integer>{
 
   @Query("SELECT f FROM FeedBacks f JOIN FETCH f.account WHERE f.product.id = ?1")
   List<FeedBacks> findByProductId(int productId);
+
   @Query("SELECT AVG(r.star) FROM FeedBacks r WHERE r.product.id = :productId")
   Optional<Double> calculateAverageRating(@Param("productId") Integer productId);
+
+  @Query("SELECT f.product.id, COUNT(f) FROM FeedBacks f GROUP BY f.product.id")
+  List<Object[]> countReviewsByProduct();
 }

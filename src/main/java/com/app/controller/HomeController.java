@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.app.dao.FeedbackDAO;
+import com.app.dto.BestSellerDTO;
 import com.app.entity.Category;
 import com.app.entity.Voucher;
 import com.app.service.CategoryService;
@@ -32,6 +34,9 @@ import javax.swing.*;
 @Controller
 public class HomeController {
 
+    @Autowired
+    private FeedbackDAO feedbackDAO;
+
 	@Autowired
 	private ProductService productService;
 
@@ -50,12 +55,19 @@ public class HomeController {
 	@RequestMapping("/")
 	public String index(Model model, HttpSession session) {
 		List<Product> newArrivals = productService.findTop8ByOrderByCreateDateDesc();
-		List<Product> bestSellers = productService.findBestSellingProducts();
+        List<BestSellerDTO> bestSellers = productService.findBestSellingProductsWithStats();
 		List<Category> categories = categoryService.findAll();
+        Map<Integer, Long> soldCountMap = productDAO.countSoldByProduct().stream()
+                .collect(Collectors.toMap(row -> (Integer) row[0], row -> (Long) row[1]));
+
+        Map<Integer, Long> reviewCountMap = feedbackDAO.countReviewsByProduct().stream()
+                .collect(Collectors.toMap(row -> (Integer) row[0], row -> (Long) row[1]));
 
 		model.addAttribute("newArrivals", newArrivals);
-		model.addAttribute("bestSellers", bestSellers);
+        model.addAttribute("bestSellers", bestSellers);
 		model.addAttribute("categories", categories);
+        model.addAttribute("soldCountMap", soldCountMap);
+        model.addAttribute("reviewCountMap", reviewCountMap);
 
 		return "layout/index";
 	}
