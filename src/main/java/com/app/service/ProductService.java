@@ -8,10 +8,10 @@ import com.app.entity.Product;
 import com.app.entity.ProductSize;
 
 public interface ProductService {
+    List<Product> findNewArrivals();
 
     List<BestSellerDTO> findBestSellingProductsWithStats();
 
-	List<Product> findTop8ByOrderByCreateDateDesc();
 
 	List<Product> findBestSellingProducts();
 

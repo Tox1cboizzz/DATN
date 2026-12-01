@@ -76,74 +76,129 @@ public class ProductRestController {
 	}
 
 	// Tạo sản phẩm mới
-	@PostMapping
-	public ResponseEntity<Product> create(@RequestBody Product product) {
+    @PostMapping
+    public ResponseEntity<?> create(@RequestBody Product product) {
+        try {
+            if (product.getName() == null || product.getName().trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(java.util.Map.of("message", "Vui lòng nhập tên sản phẩm!"));
+            }
 
-		try {
-			// Validate dữ liệu đầu vào
-			if (product.getName() == null || product.getName().trim().isEmpty()) {
-				return ResponseEntity.badRequest().build();
-			}
-			if (product.getPrice() == null || product.getPrice() < 0) {
-				return ResponseEntity.badRequest().build();
-			}
+            if (product.getBrand() == null || product.getBrand().getId() == null) {
+                return ResponseEntity.badRequest()
+                        .body(java.util.Map.of("message", "Vui lòng chọn thương hiệu!"));
+            }
 
-			Product newProduct = productService.create(product);
-			return ResponseEntity.ok(newProduct);
-		} catch (Exception e) {
-			return ResponseEntity.badRequest().build();
-		}
-	}
+            if (product.getPrice() == null || product.getPrice() < 0) {
+                return ResponseEntity.badRequest()
+                        .body(java.util.Map.of("message", "Giá sản phẩm không hợp lệ!"));
+            }
+
+            // Chuẩn hóa tên sản phẩm
+            product.setName(product.getName().trim());
+
+            // Kiểm tra trùng tên trong cùng thương hiệu
+            boolean exists = pdao.existsByNameIgnoreCaseAndBrand_Id(
+                    product.getName(),
+                    product.getBrand().getId()
+            );
+
+            if (exists) {
+                return ResponseEntity.status(409)
+                        .body(java.util.Map.of(
+                                "message", "Sản phẩm đã tồn tại trong thương hiệu này!"
+                        ));
+            }
+
+            Product newProduct = productService.create(product);
+            return ResponseEntity.ok(newProduct);
+
+        } catch (Exception e) {
+            log.error("Lỗi tạo sản phẩm: ", e);
+            return ResponseEntity.badRequest()
+                    .body(java.util.Map.of("message", "Lỗi khi thêm sản phẩm!"));
+        }
+    }
 
 	// Cập nhật sản phẩm
-	@PutMapping("{id}")
-	public ResponseEntity<Product> update(@PathVariable("id") Integer id, @RequestBody Product product) {
-		log.info("Cập nahajt");
-		try {
-			// Kiểm tra sản phẩm có tồn tại không
-			Product existingProduct = productService.findById(id).orElseThrow(
-					() -> new RuntimeException("Product not found"));
-			;
-			if (existingProduct == null) {
-				return ResponseEntity.notFound().build();
-			}
+    @PutMapping("{id}")
+    public ResponseEntity<?> update(
+            @PathVariable("id") Integer id,
+            @RequestBody Product product) {
 
-			// Validate dữ liệu
-			if (product.getName() == null || product.getName().trim().isEmpty()) {
-				return ResponseEntity.badRequest().build();
-			}
-			if (product.getPrice() == null || product.getPrice() < 0) {
-				return ResponseEntity.badRequest().build();
-			}
+        try {
+            Product existingProduct = productService.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Product not found"));
 
-			product.setId(id);
-			Product updatedProduct = productService.update(product);
-			return ResponseEntity.ok(updatedProduct);
-		} catch (Exception e) {
-			e.printStackTrace();
-			return ResponseEntity.badRequest().build();
-		}
-	}
+            if (product.getName() == null || product.getName().trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(java.util.Map.of("message", "Vui lòng nhập tên sản phẩm!"));
+            }
 
-	// Xóa sản phẩm
-	@DeleteMapping("{id}")
-	public ResponseEntity<Void> delete(@PathVariable("id") Integer id) {
-		log.info("Xóa");
-		try {
-			// Kiểm tra sản phẩm có tồn tại không
-			Product existingProduct = productService.findById(id).orElseThrow(
-					() -> new RuntimeException("Product not found"));
-			if (existingProduct == null) {
-				return ResponseEntity.notFound().build();
-			}
+            if (product.getBrand() == null || product.getBrand().getId() == null) {
+                return ResponseEntity.badRequest()
+                        .body(java.util.Map.of("message", "Vui lòng chọn thương hiệu!"));
+            }
 
-			productService.delete(id);
-			return ResponseEntity.ok().build();
-		} catch (Exception e) {
-			log.info(e.toString()); // Có thể do ràng buộc foreign key
-			return ResponseEntity.badRequest().build();
-		}
-	}
+            if (product.getPrice() == null || product.getPrice() < 0) {
+                return ResponseEntity.badRequest()
+                        .body(java.util.Map.of("message", "Giá sản phẩm không hợp lệ!"));
+            }
+
+            product.setName(product.getName().trim());
+
+            // Kiểm tra trùng tên + thương hiệu, loại trừ sản phẩm đang cập nhật
+            boolean exists = pdao.existsByNameIgnoreCaseAndBrand_IdAndIdNot(
+                    product.getName(),
+                    product.getBrand().getId(),
+                    id
+            );
+
+            if (exists) {
+                return ResponseEntity.status(409)
+                        .body(java.util.Map.of(
+                                "message", "Sản phẩm đã tồn tại trong thương hiệu này!"
+                        ));
+            }
+
+            product.setId(id);
+
+            Product updatedProduct = productService.update(product);
+            return ResponseEntity.ok(updatedProduct);
+
+        } catch (Exception e) {
+            log.error("Lỗi cập nhật sản phẩm: ", e);
+            return ResponseEntity.badRequest()
+                    .body(java.util.Map.of("message", "Lỗi khi cập nhật sản phẩm!"));
+        }
+    }
+
+    // Xóa sản phẩm
+    @DeleteMapping("{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Integer id) {
+        try {
+            if (!productService.findById(id).isPresent()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            productService.delete(id);
+
+            return ResponseEntity.ok(
+                    java.util.Map.of(
+                            "message", "Xóa sản phẩm thành công!"
+                    )
+            );
+
+        } catch (Exception e) {
+            log.error("Lỗi xóa sản phẩm ID {}: ", id, e);
+
+            return ResponseEntity.internalServerError().body(
+                    java.util.Map.of(
+                            "message", "Không thể xóa sản phẩm: " + e.getMessage()
+                    )
+            );
+        }
+    }
 
 	// Lấy kích thước của sản phẩm
 	@GetMapping("{id}/sizes")

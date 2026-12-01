@@ -13,10 +13,17 @@ import com.app.entity.Category;
 import com.app.entity.Product;
 import com.app.entity.ProductSize;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.repository.query.Param;
+
 
 @Repository
 public interface ProductDAO extends JpaRepository<Product, Integer> {
-        List<Product> findTop8ByOrderByCreateDateDesc();
+    @Query("""
+    SELECT p FROM Product p
+    WHERE p.available = true OR p.available IS NULL
+    ORDER BY p.createDate DESC
+""")
+    List<Product> findTop8ByAvailableTrueOrAvailableIsNullOrderByCreateDateDesc(Pageable pageable);
 
         @Query("SELECT p, SUM(od.quantity), " +
                 "(SELECT COUNT(f) FROM FeedBacks f WHERE f.product = p) " +
@@ -93,4 +100,27 @@ public interface ProductDAO extends JpaRepository<Product, Integer> {
     @Query("SELECT od.product.id, SUM(od.quantity) FROM OrderDetail od GROUP BY od.product.id")
     List<Object[]> countSoldByProduct();
 
+    // Kiểm tra tên sản phẩm đã tồn tại trong cùng thương hiệu chưa
+    boolean existsByNameIgnoreCaseAndBrand_Id(String name, Integer brandId);
+
+    // Kiểm tra khi cập nhật, bỏ qua chính sản phẩm đang sửa
+    boolean existsByNameIgnoreCaseAndBrand_IdAndIdNot(
+            String name, Integer brandId, Integer id);
+
+    // Kiểm tra sản phẩm đã xuất hiện trong đơn hàng chưa
+    @Query("""
+    SELECT CASE WHEN COUNT(od) > 0 THEN true ELSE false END
+    FROM OrderDetail od
+    WHERE od.product.id = :productId
+""")
+    boolean existsInOrderDetails(@Param("productId") Integer productId);
+
+
+    // Kiểm tra sản phẩm đã có đánh giá chưa
+    @Query("""
+    SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END
+    FROM FeedBacks f
+    WHERE f.product.id = :productId
+""")
+    boolean existsInFeedbacks(@Param("productId") Integer productId);
 }

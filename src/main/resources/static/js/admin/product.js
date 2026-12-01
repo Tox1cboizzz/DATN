@@ -259,8 +259,11 @@ app.controller("product-ctrl", function ($scope, $http, $q) {
 			$scope.initialize();
 			$('#admin-list-product').click();
 		}).catch(err => {
-			console.error(err);
-			alert("Lỗi khi thêm sản phẩm!");
+            console.error(err);
+            let message = err.data && err.data.message
+                ? err.data.message
+                : "Lỗi khi thêm sản phẩm!";
+            alert(message);
 		}).finally(() => {
 			$scope.isLoading = false;
 		});
@@ -297,16 +300,12 @@ app.controller("product-ctrl", function ($scope, $http, $q) {
 				console.error("Lỗi UI:", e);
 			}
 		}).catch(err => {
-			console.error("Lỗi HTTP:", err);
-			try {
-				let errStr = "";
-				if (err instanceof Error) { errStr = err.toString() + " / " + err.stack; }
-				else if (typeof err === "object") { errStr = JSON.stringify(err); }
-				else { errStr = String(err); }
-				alert("Lỗi khi cập nhật! Chi tiết: " + errStr);
-			} catch (ex) {
-				alert("Lỗi không xác định: " + String(err));
-			}
+            console.error("Lỗi HTTP:", err);
+
+            let message = err.data && err.data.message
+                ? err.data.message
+                : "Lỗi khi cập nhật sản phẩm!";
+            alert(message);
 		}).finally(() => {
 			$scope.isLoading = false;
 		});

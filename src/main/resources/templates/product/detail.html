@@ -450,6 +450,28 @@
     padding: 20px;
     text-align: center;
   }
+    /* Màu mặc định của lựa chọn màu */
+.color-btn + .size-btn-label {
+    cursor: pointer;
+    border: 1px solid #dee2e6;
+    background-color: #fff;
+    color: #333;
+    transition: all 0.2s ease;
+}
+
+/* Khi màu được chọn */
+.color-btn:checked + .size-btn-label {
+    border: 2px solid #0d6efd;
+    background-color: #e7f1ff;
+    color: #0d6efd;
+    font-weight: 600;
+    opacity: 1 !important;
+}
+
+/* Khi rê chuột */
+.color-btn + .size-btn-label:hover {
+    border-color: #0d6efd;
+}
 </style>
 
 <div id="flash-message" th:if="${message}" class="alert alert-success shadow-lg" role="alert"
@@ -534,34 +556,56 @@
         <form th:action="@{|/cart/${product.id}/addToCart|}" method="post" id="addToCartForm">
 
           <!-- Chọn Màu -->
-          <div class="selection-title"><i class="fa-solid fa-palette me-2 text-muted"></i>Chọn Màu</div>
-          <div class="size-grid" id="colorGrid">
-            <th:block th:each="color : ${colors}">
-              <input type="radio" class="btn-check color-btn" name="colorId" th:id="'color-' + ${color.id}"
-                     th:value="${color.id}" onchange="updateSizesByColor(this)" required>
-              <label class="size-btn-label" th:for="'color-' + ${color.id}">
-                <span class="size-name" th:text="${color.name}"></span>
-              </label>
-            </th:block>
-          </div>
+            <!-- Chọn Màu -->
+            <div class="selection-title">
+                <i class="fa-solid fa-palette me-2 text-muted"></i>Chọn Màu
+            </div>
 
-          <!-- Chọn Kích thước -->
-          <div class="selection-title mt-4"><i class="fa-solid fa-ruler me-2 text-muted"></i>Chọn Kích Thước</div>
-          <div class="size-grid" id="sizeGrid">
-            <th:block th:each="s : ${sizes}">
-              <input type="radio" class="btn-check size-btn" name="sizeId" th:id="'size-' + ${s.id}"
-                     th:value="${s.id}" th:disabled="${s.quantity == 0}"
-                     th:attr="data-price=${s.price}, data-color-id=${s.color != null ? s.color.id : 0}"
-                     onchange="updateDynamicPrice(this); updateColorId(this)" required>
-              <label class="size-btn-label" th:for="'size-' + ${s.id}">
-                <span class="size-name" th:text="${s.size}"></span>
-                <span class="size-stock" th:text="${s.quantity > 0 ? 'Còn ' + s.quantity : 'Hết hàng'}"></span>
-              </label>
-            </th:block>
-          </div>
+            <div class="size-grid" id="colorGrid">
+                <th:block th:each="color : ${colors}">
+                    <input type="radio"
+                           class="btn-check color-btn"
+                           name="colorId"
+                           th:id="'color-' + ${color.id}"
+                           th:value="${color.id}"
+                           onchange="updateSizesByColor(this)"
+                           required>
 
-          <!-- Hidden color ID field -->
-          <input type="hidden" id="colorIdInput" name="colorId" value="0">
+                    <label class="size-btn-label" th:for="'color-' + ${color.id}">
+                        <span class="size-name" th:text="${color.name}"></span>
+                    </label>
+                </th:block>
+            </div>
+
+            <!-- Chọn Size -->
+            <div class="selection-title">
+                <i class="fa-solid fa-ruler me-2 text-muted"></i>Chọn Size
+            </div>
+
+            <div class="size-grid" id="sizeGrid">
+                <th:block th:each="s : ${sizes}">
+                    <input type="radio"
+                           class="btn-check size-btn"
+                           name="sizeId"
+                           th:id="'size-' + ${s.id}"
+                           th:value="${s.id}"
+                           th:disabled="${s.quantity == 0}"
+                           th:attr="data-price=${s.price},
+                        data-color-id=${s.color != null ? s.color.id : 0},
+                        data-stock=${s.quantity}"
+                           onchange="updateDynamicPrice(this)"
+                           required>
+
+                    <label class="size-btn-label" th:for="'size-' + ${s.id}">
+                        <span class="size-name" th:text="${s.size}"></span>
+
+                        <span class="size-stock"
+                              th:text="${s.quantity > 0 ? 'Còn ' + s.quantity : 'Hết hàng'}">
+            </span>
+                    </label>
+                </th:block>
+            </div>
+
 
           <!-- Quantity -->
           <div class="selection-title mt-4"><i class="fa-solid fa-boxes-stacked me-2 text-muted"></i>Số Lượng</div>
@@ -725,32 +769,85 @@
     form.submit();
   }
 
-  // Cập nhật size khi chọn màu
-  // Cập nhật size khi chọn màu
-  function updateSizesByColor(colorRadio) {
-    const selectedColorId = String(colorRadio.value); // Convert to string
+
+// Cập nhật size khi chọn màu
+function updateSizesByColor(colorRadio) {
+    const selectedColorId = String(colorRadio.value);
     const sizeBtns = document.querySelectorAll('.size-btn');
 
     sizeBtns.forEach(btn => {
-      const btnColorId = btn.getAttribute('data-color-id');
-      // Nếu size có cùng color thì cho phép chọn
-      if (String(btnColorId) === selectedColorId) {
-        btn.disabled = false;
-        btn.parentElement.style.opacity = '1';
-        btn.parentElement.style.pointerEvents = 'auto';
-      } else {
-        btn.disabled = true;
-        btn.parentElement.style.opacity = '0.5';
-        btn.parentElement.style.pointerEvents = 'none';
-      }
+        btn.checked = false;
+
+        const btnColorId = String(btn.dataset.colorId);
+        const stock = parseInt(btn.dataset.stock || '0', 10);
+
+        const isCorrectColor = btnColorId === selectedColorId;
+        const isAvailable = stock > 0;
+
+        btn.disabled = !(isCorrectColor && isAvailable);
     });
 
-    // Auto select first available size
-    const availableSizes = Array.from(sizeBtns).filter(btn => !btn.disabled);
+    // Chọn size đầu tiên còn hàng
+    const availableSizes = Array.from(sizeBtns)
+        .filter(btn => !btn.disabled);
+
     if (availableSizes.length > 0) {
-      availableSizes[0].click();
+        availableSizes[0].click();
     }
-  }
+}
+
+// Cập nhật giá khi chọn size
+function updateDynamicPrice(radio) {
+    const price = parseFloat(radio.dataset.price);
+    const display = document.getElementById('mainDisplayPrice');
+
+    if (!display || isNaN(price)) return;
+
+    const discount = parseFloat(display.dataset.discount || '0');
+    const finalPrice = price * (1 - discount);
+
+    display.innerText =
+        new Intl.NumberFormat('vi-VN').format(finalPrice) + ' ₫';
+}
+
+// Tự động chọn màu đầu tiên
+document.addEventListener('DOMContentLoaded', function () {
+    const firstColor = document.querySelector('.color-btn:not(:disabled)');
+
+    if (firstColor) {
+        firstColor.click();
+    }
+});
+
+// Cập nhật giá khi chọn size
+function updateDynamicPrice(radio) {
+    const customPrice = radio.getAttribute('data-price');
+
+    if (customPrice && customPrice !== 'null') {
+        const price = parseFloat(customPrice);
+        const mainDisplayElement = document.getElementById('mainDisplayPrice');
+
+        if (!mainDisplayElement || isNaN(price)) return;
+
+        const discountRate = parseFloat(
+            mainDisplayElement.getAttribute('data-discount') || '0'
+        );
+
+        const finalPrice = price * (1 - discountRate);
+
+        mainDisplayElement.innerText =
+            new Intl.NumberFormat('vi-VN').format(finalPrice) + ' ₫';
+    }
+}
+
+// Tự động chọn màu đầu tiên khi tải trang
+document.addEventListener('DOMContentLoaded', function () {
+    const firstColor = document.querySelector('.color-btn:not(:disabled)');
+
+    if (firstColor) {
+        firstColor.click();
+    }
+});
 
   // Dynamic Price Update
   function updateDynamicPrice(radio) {

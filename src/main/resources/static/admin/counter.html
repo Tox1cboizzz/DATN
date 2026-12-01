@@ -1010,8 +1010,8 @@
 					<!-- 2. Phương thức thanh toán -->
 					<div style="flex: 1;">
 						<select class="form-control" ng-model="paymentMethod">
+                            <option value="" selected disabled>Phương thức thanh toán</option>
 							<option value="CASH">Tiền mặt</option>
-							<option value="BANK">Chuyển khoản</option>
 							<option value="VNPAY">Thanh toán VNPAY</option>
 						</select>
 					</div>
@@ -1051,7 +1051,7 @@
 
 				<!-- 7. Tiền khách đưa -->
 				<div class="summary-row" style="align-items: center; margin-top: 10px;"
-					ng-show="paymentMethod !== 'VNPAY'">
+					ng-show ="paymentMethod !== 'VNPAY'">
 					<span>Tiền khách đưa:</span>
 					<input type="number" id="amount_customer" class="form-control"
 						style="width: 140px; text-align: right; font-weight: bold;" placeholder="0" required

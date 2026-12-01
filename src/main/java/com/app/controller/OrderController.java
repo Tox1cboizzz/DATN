@@ -1,7 +1,10 @@
 package com.app.controller;
 
+import com.app.entity.OrderDetail;
+import org.springframework.transaction.annotation.Transactional;
 import com.app.dao.FeedbackDAO;
 import com.app.dao.OrderDAO;
+import com.app.dao.OrderDetailDAO;
 import com.app.dto.ReviewDTO;
 import com.app.dto.ReviewableProductDTO;
 import com.app.entity.FeedBacks;
@@ -29,6 +32,9 @@ import java.util.stream.Collectors;
 @Controller
 @RequestMapping("order")
 public class OrderController {
+
+    @Autowired
+    OrderDetailDAO orderDetailDAO;
 
     @Autowired
     OrderService orderService;
@@ -105,38 +111,106 @@ public class OrderController {
 
     // Endpoint để lấy danh sách sản phẩm cần đánh giá
     @GetMapping("/reviews/{orderId}")
-    public ResponseEntity<List<ReviewableProductDTO>> getReviewableProducts(@PathVariable Long orderId) {
+    public ResponseEntity<List<ReviewableProductDTO>> getReviewableProducts(
+            @PathVariable Long orderId,
+            HttpServletRequest request) {
+
         try {
             Order order = orderService.findById(orderId);
-            if (order == null || !"Hoàn thành".equals(order.getStatus())) {
+
+            if (order == null
+                    || !"Hoàn thành".equals(order.getStatus())
+                    || request.getRemoteUser() == null
+                    || !request.getRemoteUser().equals(order.getAccount().getUsername())) {
                 return ResponseEntity.badRequest().body(Collections.emptyList());
             }
-            List<ReviewableProductDTO> reviewableProducts = order.getOrderDetails().stream()
-                    .map(detail -> new ReviewableProductDTO(
-                            detail.getProduct().getId(),
-                            detail.getProduct().getName(),
-                            detail.getProduct().getImage()
-                    ))
-                    .collect(Collectors.toList());
+
+            List<ReviewableProductDTO> reviewableProducts =
+                    order.getOrderDetails().stream()
+                            .filter(detail -> !Boolean.TRUE.equals(detail.getReviewstatus()))
+                            .map(detail -> new ReviewableProductDTO(
+                                    detail.getId(),
+                                    detail.getProduct().getId(),
+                                    detail.getProduct().getName(),
+                                    detail.getProduct().getImage()
+                            ))
+                            .collect(Collectors.toList());
+
             return ResponseEntity.ok(reviewableProducts);
+
         } catch (Exception e) {
+            log.error("Lỗi lấy sản phẩm cần đánh giá", e);
             return ResponseEntity.status(500).body(Collections.emptyList());
         }
     }
 
     // Endpoint để gửi đánh giá
     @PostMapping("/review")
-    public ResponseEntity<String> submitReview(@RequestBody ReviewDTO reviewDTO) {
+    @Transactional
+    public ResponseEntity<String> submitReview(
+            @RequestBody ReviewDTO reviewDTO,
+            HttpServletRequest request) {
+
         try {
+            if (request.getRemoteUser() == null) {
+                return ResponseEntity.status(401).body("Vui lòng đăng nhập!");
+            }
+
+            if (reviewDTO.getOrderDetailId() == null) {
+                return ResponseEntity.badRequest().body("Thiếu thông tin sản phẩm trong đơn hàng!");
+            }
+
+            if (reviewDTO.getRating() == null
+                    || reviewDTO.getRating() < 1
+                    || reviewDTO.getRating() > 5) {
+                return ResponseEntity.badRequest().body("Số sao đánh giá không hợp lệ!");
+            }
+
+            OrderDetail detail = orderDetailDAO.findById(reviewDTO.getOrderDetailId())
+                    .orElse(null);
+
+            if (detail == null) {
+                return ResponseEntity.badRequest().body("Không tìm thấy sản phẩm trong đơn hàng!");
+            }
+
+            // Kiểm tra chủ sở hữu đơn hàng
+            if (!request.getRemoteUser().equals(detail.getOrder().getAccount().getUsername())) {
+                return ResponseEntity.status(403).body("Bạn không có quyền đánh giá đơn hàng này!");
+            }
+
+            // Chỉ đánh giá đơn hàng đã hoàn thành
+            if (!"Hoàn thành".equals(detail.getOrder().getStatus())) {
+                return ResponseEntity.badRequest().body("Đơn hàng chưa hoàn thành!");
+            }
+
+            // Chặn đánh giá lần thứ hai
+            if (Boolean.TRUE.equals(detail.getReviewstatus())) {
+                return ResponseEntity.status(409).body("Sản phẩm này đã được đánh giá rồi!");
+            }
+
+            // Kiểm tra productId có đúng với chi tiết đơn hàng
+            if (detail.getProduct() == null
+                    || !detail.getProduct().getId().equals(reviewDTO.getProductId())) {
+                return ResponseEntity.badRequest().body("Sản phẩm không hợp lệ!");
+            }
+
             FeedBacks review = new FeedBacks();
-            review.setProduct(productService.findById(reviewDTO.getProductId()).orElse(null));
-            review.setAccount(accountService.findByUsername(reviewDTO.getUsername()));
+            review.setProduct(detail.getProduct());
+            review.setAccount(detail.getOrder().getAccount());
             review.setStar(reviewDTO.getRating());
             review.setReview(reviewDTO.getComment());
+
             feedbackDAO.save(review);
-            return ResponseEntity.ok("Gửi đánh giá thành công.");
+
+            // Đánh dấu đã đánh giá
+            detail.setReviewstatus(true);
+            orderDetailDAO.save(detail);
+
+            return ResponseEntity.ok("Gửi đánh giá thành công!");
+
         } catch (Exception e) {
-            return ResponseEntity.status(500).body("Lỗi khi gửi đánh giá: " + e.getMessage());
+            log.error("Lỗi khi gửi đánh giá", e);
+            return ResponseEntity.status(500).body("Lỗi khi gửi đánh giá!");
         }
     }
 }

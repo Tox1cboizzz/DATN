@@ -34,6 +34,9 @@ import java.util.*;
 @RequestMapping("/cart")
 public class CartController {
 
+    @Autowired
+    private HttpSession session;
+
 	@Autowired
 	ProductDAO pdao;
 
@@ -52,8 +55,7 @@ public class CartController {
 	@Autowired
 	VnPayService vnPayService;
 
-	@Autowired
-	HttpSession session;
+
 
 	@PostMapping("{id}/addToCart")
 	public String addToCart(@PathVariable Integer id, @RequestParam("sizeId") Integer sizeId,
@@ -63,7 +65,13 @@ public class CartController {
 			redirectAttributes.addFlashAttribute("message", "Sản phẩm không tồn tại!");
 			return "redirect:/product/" + id;
 		}
-
+        // Chặn sản phẩm đã ngừng kinh doanh
+        if (Boolean.FALSE.equals(productOpt.get().getAvailable())) {
+            redirectAttributes.addFlashAttribute(
+                    "message", "Sản phẩm đã ngừng kinh doanh!"
+            );
+            return "redirect:/product/" + id;
+        }
 		Optional<ProductSize> sizeOpt = productSizeDAO.findById(sizeId);
 		if (!sizeOpt.isPresent() || !sizeOpt.get().getProduct().getId().equals(id)) {
 			redirectAttributes.addFlashAttribute("message", "Kích cỡ không hợp lệ!");
@@ -131,8 +139,10 @@ public class CartController {
 					Optional<Product> productOpt = pdao.findById(productId);
 					Optional<ProductSize> sizeOpt = productSizeDAO.findById(sizeId);
 
-					if (productOpt.isPresent() && sizeOpt.isPresent()
-							&& sizeOpt.get().getProduct().getId().equals(productId)) {
+                    if (productOpt.isPresent()
+                            && sizeOpt.isPresent()
+                            && sizeOpt.get().getProduct().getId().equals(productId)
+                            && !Boolean.FALSE.equals(productOpt.get().getAvailable())) {
 						Product product = productOpt.get();
 						ProductSize size = sizeOpt.get();
 						cartItems.add(new CartItem(product, size, entry.getValue()));
@@ -196,6 +206,15 @@ public class CartController {
 			redirectAttributes.addFlashAttribute("message", "Kích cỡ không hợp lệ!");
 			return "redirect:/cart/view";
 		}
+        // B. Kiểm tra sản phẩm còn kinh doanh không
+        Product product = pdao.findById(productId).orElse(null);
+
+        if (product == null || Boolean.FALSE.equals(product.getAvailable())) {
+            redirectAttributes.addFlashAttribute(
+                    "message", "Sản phẩm đã ngừng kinh doanh hoặc không tồn tại!"
+            );
+            return "redirect:/cart/view";
+        }
 
 		ProductSize size = sizeOpt.get();
 		if (quantity <= 0 || quantity > size.getQuantity()) {
@@ -285,6 +304,42 @@ public class CartController {
 			redirectAttributes.addFlashAttribute("message", "Giỏ hàng trống!");
 			return "redirect:/cart/view";
 		}
+
+        // Kiểm tra sản phẩm trước khi thanh toán
+        for (Map.Entry<String, Integer> entry : cart.entrySet()) {
+            String[] keys = entry.getKey().split("_");
+
+            if (keys.length != 2) {
+                redirectAttributes.addFlashAttribute(
+                        "message", "Dữ liệu giỏ hàng không hợp lệ!"
+                );
+                return "redirect:/cart/view";
+            }
+
+            Integer productId = Integer.parseInt(keys[0]);
+            Integer sizeId = Integer.parseInt(keys[1]);
+
+            Product product = pdao.findById(productId).orElse(null);
+            ProductSize size = productSizeDAO.findById(sizeId).orElse(null);
+
+            if (product == null
+                    || Boolean.FALSE.equals(product.getAvailable())
+                    || size == null
+                    || !size.getProduct().getId().equals(productId)) {
+
+                redirectAttributes.addFlashAttribute(
+                        "message", "Có sản phẩm đã ngừng kinh doanh hoặc không còn hợp lệ!"
+                );
+                return "redirect:/cart/view";
+            }
+
+            if (entry.getValue() <= 0 || entry.getValue() > size.getQuantity()) {
+                redirectAttributes.addFlashAttribute(
+                        "message", "Số lượng sản phẩm không hợp lệ hoặc đã vượt tồn kho!"
+                );
+                return "redirect:/cart/view";
+            }
+        }
 
 		// [BƯỚC 2: TÍNH TOÁN TIỀN]
 		double subtotal = calculateTotalAmount(cart);

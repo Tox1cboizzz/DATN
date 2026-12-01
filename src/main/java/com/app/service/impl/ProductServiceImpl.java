@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import com.app.dao.ProductSizeDAO;
 import com.app.dto.BestSellerDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import com.app.dao.ProductDAO;
@@ -27,11 +28,12 @@ public class ProductServiceImpl implements ProductService {
 	@Autowired
 	ProductSizeDAO productSizeDAO;
 
-	@Override
-	public List<Product> findTop8ByOrderByCreateDateDesc() {
-		return pdao.findTop8ByOrderByCreateDateDesc();
-	}
-
+    @Override
+    public List<Product> findNewArrivals() {
+        return pdao.findTop8ByAvailableTrueOrAvailableIsNullOrderByCreateDateDesc(
+                PageRequest.of(0, 8)
+        );
+    }
 	@Override
 	public List<ProductSize> findSizesByProductId(Integer productId) {
 		return pdao.findSizesByProductId(productId);
@@ -66,12 +68,31 @@ public class ProductServiceImpl implements ProductService {
 		return pdao.save(product);
 	}
 
-	@Override
+    @Override
+    @Transactional
+    public void delete(Integer id) {
 
-	public void delete(Integer id) {
-		productSizeDAO.deleteByProductId(id);
-		pdao.deleteById(id);
-	}
+        // Kiểm tra sản phẩm tồn tại
+        Product product = pdao.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm!"));
+
+        // Kiểm tra ràng buộc đơn hàng và đánh giá
+        boolean hasOrders = pdao.existsInOrderDetails(id);
+        boolean hasFeedbacks = pdao.existsInFeedbacks(id);
+
+        if (hasOrders || hasFeedbacks) {
+
+            // Đã có dữ liệu liên quan -> Xóa mềm
+            product.setAvailable(false);
+            pdao.save(product);
+
+        } else {
+
+            // Chưa có dữ liệu liên quan -> Xóa cứng
+            productSizeDAO.deleteByProductId(id);
+            pdao.delete(product);
+        }
+    }
 
 	@Override
 	@Transactional

@@ -54,7 +54,7 @@ public class HomeController {
 
 	@RequestMapping("/")
 	public String index(Model model, HttpSession session) {
-		List<Product> newArrivals = productService.findTop8ByOrderByCreateDateDesc();
+        List<Product> newArrivals = productService.findNewArrivals();
         List<BestSellerDTO> bestSellers = productService.findBestSellingProductsWithStats();
 		List<Category> categories = categoryService.findAll();
         Map<Integer, Long> soldCountMap = productDAO.countSoldByProduct().stream()

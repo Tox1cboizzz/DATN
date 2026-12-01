@@ -332,7 +332,7 @@ app.controller("counter-ctrl", function ($scope, $http, $timeout) {
       return alert("Chưa có sản phẩm trong đơn hàng!");
     }
 
-    if ($scope.paymentMethod !== "VNPAY") {
+    if ($scope.paymentMethod == "CASH") {
       if ($scope.form.moneyGiven == null || $scope.form.moneyGiven <= 0) {
         alert("Vui lòng nhập tiền khách đưa!");
         return;
