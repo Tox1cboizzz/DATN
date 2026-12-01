@@ -17,6 +17,7 @@ import com.app.entity.ProductSize;
 
 @Repository
 public interface ProductSizeDAO extends JpaRepository<ProductSize, Integer> {
+  boolean existsByColor_Id(Integer colorId);
   @Query("SELECT p FROM ProductSize p WHERE p.product.id = ?1 ORDER BY p.size ASC")
   List<ProductSize> findByProductId(Long productId);
 

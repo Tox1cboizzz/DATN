@@ -17,6 +17,7 @@ import com.app.service.ProductSizeService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.ResponseEntity;
 
 
 @CrossOrigin("*")
@@ -30,9 +31,13 @@ public class ProductSizeRestController {
   ProductSizeDAO dao;
 
   @PostMapping()
-	public ProductSize create(@RequestBody ProductSize productsize) {
-		return productSizeService.create(productsize);
-	}
+  public ResponseEntity<?> create(@RequestBody ProductSize productsize) {
+    try {
+      return ResponseEntity.ok(productSizeService.create(productsize));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().body(e.getMessage());
+    }
+  }
 
   @GetMapping()
   public List<ProductSize> getMethodName(@RequestParam String id) {
@@ -40,9 +45,13 @@ public class ProductSizeRestController {
   }
 
   @PutMapping("update")
-	public ProductSize update(@RequestBody ProductSize productsize) {
-		return dao.save(productsize);
-	}
+  public ResponseEntity<?> update(@RequestBody ProductSize productsize) {
+    try {
+      return ResponseEntity.ok(productSizeService.update(productsize));
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.badRequest().body(e.getMessage());
+    }
+  }
 
   @DeleteMapping("delete/{id}")
   public void delete(@PathVariable("id") Integer id) {

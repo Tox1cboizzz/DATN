@@ -79,6 +79,10 @@ public class CartController {
 		}
 
 		ProductSize size = sizeOpt.get();
+		if (size.getColor() == null || size.getColor().getId() == null) {
+			redirectAttributes.addFlashAttribute("message", "Biến thể này chưa có màu sắc. Vui lòng chọn biến thể hợp lệ!");
+			return "redirect:/product/" + id;
+		}
 		if (quantity <= 0 || quantity > size.getQuantity()) {
 			redirectAttributes.addFlashAttribute("message", "Số lượng không hợp lệ hoặc vượt quá tồn kho!");
 			return "redirect:/product/" + id;
@@ -217,6 +221,10 @@ public class CartController {
         }
 
 		ProductSize size = sizeOpt.get();
+		if (size.getColor() == null || size.getColor().getId() == null) {
+			redirectAttributes.addFlashAttribute("message", "Biến thể chưa có màu sắc, không thể cập nhật giỏ hàng!");
+			return "redirect:/cart/view";
+		}
 		if (quantity <= 0 || quantity > size.getQuantity()) {
 			redirectAttributes.addFlashAttribute("message", "Số lượng không hợp lệ hoặc vượt quá tồn kho!");
 			return "redirect:/cart/view";
@@ -325,10 +333,13 @@ public class CartController {
             if (product == null
                     || Boolean.FALSE.equals(product.getAvailable())
                     || size == null
+                    || size.getColor() == null
+                    || size.getColor().getId() == null
+                    || size.getProduct() == null
                     || !size.getProduct().getId().equals(productId)) {
 
                 redirectAttributes.addFlashAttribute(
-                        "message", "Có sản phẩm đã ngừng kinh doanh hoặc không còn hợp lệ!"
+                        "message", "Có sản phẩm đã ngừng kinh doanh, biến thể thiếu màu hoặc không còn hợp lệ!"
                 );
                 return "redirect:/cart/view";
             }

@@ -142,7 +142,16 @@ public class OrderServiceImpl implements OrderService {
 
             // ĐÚNG: Lấy đúng ProductSize theo sizeId mà khách chọn
             ProductSize productSize = productSizeDAO.findById(Math.toIntExact(dto.getSizeId()))
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy size ID: " + dto.getSizeId()));
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy biến thể ID: " + dto.getSizeId()));
+
+            if (productSize.getProduct() == null
+                    || !productSize.getProduct().getId().equals(dto.getProductId())) {
+                throw new IllegalArgumentException("Biến thể không thuộc sản phẩm đã chọn!");
+            }
+
+            if (productSize.getColor() == null || productSize.getColor().getId() == null) {
+                throw new IllegalArgumentException("Biến thể sản phẩm chưa có màu sắc, không thể tạo đơn hàng!");
+            }
 
             OrderDetail detail = new OrderDetail();
             detail.setOrder(order);
@@ -151,10 +160,8 @@ public class OrderServiceImpl implements OrderService {
             detail.setReviewstatus(dto.getReviewstatus() != null ? dto.getReviewstatus() : false);
 
             // Lấy size từ ProductSize đúng với sizeId khách chọn. Gộp cả Màu và Size
-            String colorName = (productSize.getColor() != null) ? productSize.getColor().getName() : null;
-            String finalSizeLabel = (colorName != null && !colorName.isEmpty())
-                    ? colorName + " - " + productSize.getSize()
-                    : productSize.getSize();
+            String colorName = productSize.getColor().getName();
+            String finalSizeLabel = colorName + " - " + productSize.getSize();
             detail.setSize(finalSizeLabel);
 
             // Giá sản phẩm: Giá biến thể được ưu tiên

@@ -1,28 +1,34 @@
 <section class="w3-animate-opacity" id="color-section">
-	<form class="w3-container form-add-color">
-		<input ng-model="form.name" class="color-name" type="text" placeholder="Nhập tên màu sắc..." required />
-		<button ng-click="create()" class="color-button">Tạo</button>
-		<button ng-click="reset()" class="color-button">Đặt lại</button>
-	</form>
-	<div class="color-section">
-		<div class="admin-color-card" ng-repeat="item in pager.items">
-			<div class="card-body">
-				<strong>{{item[1]}} sản phẩm</strong>
-			</div>
-			<div class="card-footer">
-				<strong>{{item[0].name}}</strong>
-				<span><i class="fa-solid fa-arrow-right"></i></span>
-			</div>
-		</div>
-	</div>
+    <!-- ng-submit: bấm nút Tạo hoặc nhấn Enter đều chạy create(), form không bị reload trang -->
+    <form class="w3-container form-add-color" ng-submit="create()" novalidate>
+        <input ng-model="form.name" class="color-name" type="text" maxlength="50"
+               placeholder="Nhập tên màu sắc..." />
+        <button type="submit" class="color-button">Tạo</button>
+        <button type="button" ng-click="reset()" class="color-button">Đặt lại</button>
+    </form>
+    <div class="color-section">
+        <div class="admin-color-card" ng-repeat="item in pager.items">
+            <div class="card-body">
+                <strong>{{item[1]}} sản phẩm</strong>
+            </div>
+            <div class="card-footer">
+                <strong ng-if="item[0].name && item[0].name.trim()">{{item[0].name}}</strong>
+                <strong ng-if="!item[0].name || !item[0].name.trim()" style="color:#dc2626;">(Chưa đặt tên)</strong>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        ng-click="delete(item[0].id, item[0].name); $event.stopPropagation()">
+                    <i class="fa-solid fa-trash"></i> Xóa
+                </button>
+            </div>
+        </div>
+    </div>
 
-	<div class="w3-center color-navigator">
-		<div class="w3-bar">
-			<button class="w3-bar-item" ng-click="pager.first()"><i class="fa-solid fa-backward-step"></i></button>
-			<button class="w3-bar-item" ng-click="pager.prev()"><i class="fa-solid fa-backward-fast"></i></button>
-			<button class="w3-bar-item">{{pager.page+1}} / {{pager.count}}</button>
-			<button class="w3-bar-item" ng-click="pager.next()"><i class="fa-solid fa-forward-fast"></i></button>
-			<button class="w3-bar-item" ng-click="pager.last()"><i class="fa-solid fa-forward-step"></i></button>
-		</div>
-	</div>
+    <div class="w3-center color-navigator">
+        <div class="w3-bar">
+            <button class="w3-bar-item" ng-click="pager.first()"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="w3-bar-item" ng-click="pager.prev()"><i class="fa-solid fa-backward-fast"></i></button>
+            <button class="w3-bar-item">{{pager.page+1}} / {{pager.count}}</button>
+            <button class="w3-bar-item" ng-click="pager.next()"><i class="fa-solid fa-forward-fast"></i></button>
+            <button class="w3-bar-item" ng-click="pager.last()"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+    </div>
 </section>

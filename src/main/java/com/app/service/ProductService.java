@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.app.dto.BestSellerDTO;
+import com.app.dto.TopRatedDTO;
 import com.app.entity.Product;
 import com.app.entity.ProductSize;
 
@@ -12,21 +13,23 @@ public interface ProductService {
 
     List<BestSellerDTO> findBestSellingProductsWithStats();
 
+    List<TopRatedDTO> findTopRatedProducts(int limit);
 
-	List<Product> findBestSellingProducts();
 
-	List<ProductSize> findSizesByProductId(Integer productId);
+    List<Product> findBestSellingProducts();
 
-	List<Product> findAll();
+    List<ProductSize> findSizesByProductId(Integer productId);
 
-	Optional<Product> findById(Integer id);
+    List<Product> findAll();
 
-	Product create(Product product);
+    Optional<Product> findById(Integer id);
 
-	Product update(Product product);
+    Product create(Product product);
 
-	void delete(Integer id);
+    Product update(Product product);
 
-	void deleteAllProducts();
+    void delete(Integer id);
+
+    void deleteAllProducts();
 
 }

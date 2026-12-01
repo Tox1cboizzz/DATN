@@ -34,6 +34,9 @@ public class FeedBacks {
     @Column(name = "review")
     private String review;
 
+    @Column(name = "variant")
+    private String variant;
+
     @ManyToOne
     @JoinColumn(name = "product_id")
     private Product product;

@@ -7,11 +7,13 @@ import com.app.entity.Color;
 
 public interface ColorService {
 
-	List<Color> findAll();
+    List<Color> findAll();
 
-	Color create(Color color);
+    Color create(Color color);
 
-	List<Object[]> getAllColorsWithCount();
+    void delete(Integer id);
 
-	Map<Color, Long> countProductsByColor();
+    List<Object[]> getAllColorsWithCount();
+
+    Map<Color, Long> countProductsByColor();
 }

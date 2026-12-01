@@ -171,7 +171,8 @@
                         <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Màu
                             sắc <span class="text-danger">*</span></label>
                         <select class="form-select" ng-model="form.color.id"
-                            ng-options="c.id as c.name for c in colors">
+                            ng-options="c.id as c.name for c in colors" required>
+                            <option value="">-- Chọn màu --</option>
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">

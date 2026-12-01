@@ -438,23 +438,24 @@
 					} else {
 						$('#no-feedback-message').addClass('d-none');
 						response.forEach(function (item) {
+						var uid = item.orderDetailId;
 							// HTML Cập nhật mới cho đẹp
                             var html = `
-    <div class="feedback-detail">
+    <div class="feedback-detail" data-detail-id="${uid}">
         <img alt="product" src="/images/${item.productImage}">
         <div class="w-100">
             <b class="text-dark">${item.productName}</b>
             <input type="hidden" value="${item.productId}" class="review-product-id">
             <div class="rating my-2">
-                <input type="radio" id="star5_${item.productId}" name="rating_${item.productId}" value="5" /><label for="star5_${item.productId}"></label>
-                <input type="radio" id="star4_${item.productId}" name="rating_${item.productId}" value="4" /><label for="star4_${item.productId}"></label>
-                <input type="radio" id="star3_${item.productId}" name="rating_${item.productId}" value="3" /><label for="star3_${item.productId}"></label>
-                <input type="radio" id="star2_${item.productId}" name="rating_${item.productId}" value="2" /><label for="star2_${item.productId}"></label>
-                <input type="radio" id="star1_${item.productId}" name="rating_${item.productId}" value="1" /><label for="star1_${item.productId}"></label>
+                <input type="radio" id="star5_${uid}" name="rating_${uid}" value="5" /><label for="star5_${uid}"></label>
+                <input type="radio" id="star4_${uid}" name="rating_${uid}" value="4" /><label for="star4_${uid}"></label>
+                <input type="radio" id="star3_${uid}" name="rating_${uid}" value="3" /><label for="star3_${uid}"></label>
+                <input type="radio" id="star2_${uid}" name="rating_${uid}" value="2" /><label for="star2_${uid}"></label>
+                <input type="radio" id="star1_${uid}" name="rating_${uid}" value="1" /><label for="star1_${uid}"></label>
             </div>
             <textarea class="form-control review-textarea" placeholder="Hãy chia sẻ nhận xét của bạn..." rows="3"></textarea>
             <div class="text-end mt-2">
-                <button class="btn btn-sm btn-primary send-review-btn" data-product-id="${item.productId}">
+                <button class="btn btn-sm btn-primary send-review-btn" data-detail-id="${uid}" data-product-id="${item.productId}">
                     <i class="fa-regular fa-paper-plane"></i> Gửi đánh giá
                 </button>
             </div>
@@ -480,28 +481,33 @@
 
 		// Gửi đánh giá (Logic giữ nguyên)
 		$(document).on('click', '.send-review-btn', function () {
-			var productId = $(this).data('product-id');
-			var rating = $(`input[name="rating_${productId}"]:checked`).val();
-			var comment = $(this).closest('.feedback-detail').find('.review-textarea').val();
-			var username = $('#review-username').val(); // Đảm bảo input này tồn tại trong layout cha
+            var $btn = $(this);
+            var detailId = $btn.data('detail-id');
+            var productId = $btn.data('product-id');
+            var rating = $(`input[name="rating_${detailId}"]:checked`).val();
+            var comment = $btn.closest('.feedback-detail').find('.review-textarea').val();
+            var username = $('#review-username').val();
 
-			if (!rating) {
-				alert('Vui lòng chọn số sao đánh giá.');
-				return;
-			}
+            if (!rating) {
+                alert('Vui lòng chọn số sao đánh giá.');
+                return;
+            }
 
-			// Giả lập gửi thành công (Thay bằng code ajax thật của bạn)
             $.ajax({
                 url: '/order/review',
                 type: 'POST',
                 headers: { 'X-CSRF-TOKEN': $('[name="_csrf"]').val() },
-                data: JSON.stringify({ productId: productId, username: username, rating: rating, comment: comment }),
+                data: JSON.stringify({
+                    orderDetailId: detailId,
+                    productId: productId,
+                    username: username,
+                    rating: parseInt(rating),
+                    comment: comment
+                }),
                 contentType: 'application/json',
-                success: function (response) {
-                    // Xóa item đã đánh giá khỏi view
-                    $(`button[data-product-id="${productId}"]`).closest('.feedback-detail').slideUp(300, function () {
+                success: function () {
+                    $btn.closest('.feedback-detail').slideUp(300, function () {
                         $(this).remove();
-                        // Nếu không còn sản phẩm nào cần đánh giá thì tự đóng modal
                         if ($('#feedback-items .feedback-detail').length === 0) {
                             $('.feedback-modal').hide();
                         }
@@ -511,7 +517,7 @@
                     alert('Lỗi: ' + xhr.responseText);
                 }
             });
-		});
+        });
 
 		// Auto hide flash msg
 		setTimeout(function () {

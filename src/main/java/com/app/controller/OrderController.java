@@ -199,6 +199,7 @@ public class OrderController {
             review.setAccount(detail.getOrder().getAccount());
             review.setStar(reviewDTO.getRating());
             review.setReview(reviewDTO.getComment());
+            review.setVariant(detail.getSize());
 
             feedbackDAO.save(review);
 

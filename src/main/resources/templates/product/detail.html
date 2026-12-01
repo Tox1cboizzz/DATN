@@ -2,897 +2,936 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{/layout/layout.html :: dynamic(~{::title},~{::body})}">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[[${product.name}]] - Nhomsu Premium</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[[${product.name}]] - Nhomsu Premium</title>
 </head>
 
 <body class="bg-light" style="font-family: 'Outfit', sans-serif;">
 
 <style>
-  /* =======================================
-    ULTRA-PREMIUM PRODUCT DETAIL STYLES
-  ======================================== */
+    /* =======================================
+      ULTRA-PREMIUM PRODUCT DETAIL STYLES
+    ======================================== */
 
-  body {
-    background-color: #f8f9fc !important;
+    body {
+      background-color: #f8f9fc !important;
+    }
+
+    /* Breadcrumb */
+    .premium-breadcrumb {
+      padding: 20px 0;
+      margin-bottom: 20px;
+    }
+
+    .premium-breadcrumb a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.2s;
+      font-weight: 500;
+    }
+
+    .premium-breadcrumb a:hover {
+      color: #00d284;
+    }
+
+    /* Main Container */
+    .product-detail-wrapper {
+      background: #ffffff;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+      padding: 40px;
+      margin-bottom: 50px;
+      border: 1px solid #f1f5f9;
+    }
+
+    /* Image Gallery */
+    .gallery-section {
+      position: sticky;
+      top: 100px;
+    }
+
+    .img-showcase {
+      background: #f8fafc;
+      border-radius: 24px;
+      padding: 30px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 500px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .img-showcase img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .img-showcase:hover img {
+      transform: scale(1.1);
+    }
+
+    .thumbnail-row {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .thumbnail-box {
+      width: 90px;
+      height: 90px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2px solid transparent;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .thumbnail-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .thumbnail-box:hover,
+    .thumbnail-box.active {
+      border-color: #00d284;
+      background: #ffffff;
+      box-shadow: 0 10px 20px rgba(0, 210, 132, 0.15);
+      transform: translateY(-5px);
+    }
+
+    /* Product Info */
+    .pro-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .pro-price-box {
+      display: inline-flex;
+      align-items: center;
+      background: #f8fafc;
+      padding: 15px 30px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .pro-current-price {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #00d284;
+      margin-right: 15px;
+    }
+
+    .pro-old-price {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      text-decoration: line-through;
+      font-weight: 500;
+      margin-right: 15px;
+    }
+
+    .pro-discount-badge {
+      background: #ff4757;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Selectors */
+    .selection-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    .size-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .size-btn-label {
+      padding: 12px 25px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-align: center;
+      min-width: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .size-btn-label .size-name {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+
+    .size-btn-label .size-stock {
+      display: block;
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .size-btn:checked+.size-btn-label {
+      border-color: #00d284;
+      background: rgba(0, 210, 132, 0.05);
+      box-shadow: 0 4px 15px rgba(0, 210, 132, 0.15);
+    }
+
+    .size-btn:checked+.size-btn-label .size-name {
+      color: #00d284;
+    }
+
+    .size-btn:disabled+.size-btn-label {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    .size-btn:disabled+.size-btn-label::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      width: 80%;
+      height: 2px;
+      background: #94a3b8;
+      transform: translateY(-50%) rotate(-15deg);
+    }
+
+    /* Màu hết hàng / không có ở size đang chọn -> gạch chéo */
+    .color-btn:disabled + .size-btn-label {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+    }
+
+    .color-btn:disabled + .size-btn-label::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      width: 80%;
+      height: 2px;
+      background: #94a3b8;
+      transform: translateY(-50%) rotate(-15deg);
+    }
+
+    /* Quantity */
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 5px;
+      border: 2px solid #e2e8f0;
+      margin-bottom: 35px;
+    }
+
+    .qty-ctrl {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: #fff;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+    }
+
+    .qty-ctrl:hover {
+      background: #e2e8f0;
+    }
+
+    .qty-input {
+      width: 50px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #1e293b;
+      outline: none;
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .btn-premium-add {
+      flex: 1;
+      background: #ffffff;
+      color: #00d284;
+      border: 2px solid #00d284;
+      padding: 16px 20px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-premium-add:hover {
+      background: rgba(0, 210, 132, 0.05);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 210, 132, 0.1);
+    }
+
+    .btn-premium-buy {
+      flex: 1;
+      background: linear-gradient(135deg, #00d284, #00b46e);
+      color: #ffffff;
+      border: none;
+      padding: 16px 20px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 15px 30px rgba(0, 210, 132, 0.25);
+    }
+
+    .btn-premium-buy:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(0, 210, 132, 0.4);
+      color: white;
+    }
+
+    /* Guarantees */
+    .guarantees-box {
+      display: flex;
+      justify-content: space-between;
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .guarantee-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .guarantee-item i {
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, #00d284, #00965e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Tabs */
+    .premium-tabs {
+      border-bottom: 2px solid #f1f5f9;
+      margin-bottom: 30px;
+      display: flex;
+      gap: 30px;
+    }
+
+    .premium-tab-btn {
+      background: none;
+      border: none;
+      padding: 15px 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #94a3b8;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .premium-tab-btn.active {
+      color: #1e293b;
+    }
+
+    .premium-tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: #00d284;
+      border-radius: 3px 3px 0 0;
+      transition: width 0.3s ease;
+    }
+
+    .premium-tab-btn.active::after {
+      width: 100%;
+    }
+
+    /* Description & Review */
+    .description-content {
+      color: #475569;
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .review-item {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 20px;
+      border: 1px solid #f1f5f9;
+    }
+
+    .reviewer-avatar {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    /* Recommendations */
+    .related-card {
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.4s ease;
+      border: 1px solid #f1f5f9;
+      display: block;
+      text-decoration: none;
+    }
+
+    .related-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+      border-color: #00d284;
+    }
+
+    .rel-img-wrapper {
+      height: 220px;
+      background: #f8fafc;
+      padding: 20px;
+    }
+
+    .rel-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.4s;
+    }
+
+    .related-card:hover .rel-img-wrapper img {
+      transform: scale(1.1);
+    }
+
+    .rel-info {
+      padding: 20px;
+      text-align: center;
+    }
+      /* Màu mặc định của lựa chọn màu */
+  .color-btn + .size-btn-label {
+      cursor: pointer;
+      border: 1px solid #dee2e6;
+      background-color: #fff;
+      color: #333;
+      transition: all 0.2s ease;
   }
 
-  /* Breadcrumb */
-  .premium-breadcrumb {
-    padding: 20px 0;
-    margin-bottom: 20px;
+  /* Khi màu được chọn */
+  .color-btn:checked + .size-btn-label {
+      border: 2px solid #0d6efd;
+      background-color: #e7f1ff;
+      color: #0d6efd;
+      font-weight: 600;
+      opacity: 1 !important;
   }
 
-  .premium-breadcrumb a {
-    color: #94a3b8;
-    text-decoration: none;
-    transition: color 0.2s;
-    font-weight: 500;
+  /* Khi rê chuột */
+  .color-btn + .size-btn-label:hover {
+      border-color: #0d6efd;
   }
-
-  .premium-breadcrumb a:hover {
-    color: #00d284;
-  }
-
-  /* Main Container */
-  .product-detail-wrapper {
-    background: #ffffff;
-    border-radius: 32px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
-    padding: 40px;
-    margin-bottom: 50px;
-    border: 1px solid #f1f5f9;
-  }
-
-  /* Image Gallery */
-  .gallery-section {
-    position: sticky;
-    top: 100px;
-  }
-
-  .img-showcase {
-    background: #f8fafc;
-    border-radius: 24px;
-    padding: 30px;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 500px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .img-showcase img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-
-  .img-showcase:hover img {
-    transform: scale(1.1);
-  }
-
-  .thumbnail-row {
-    display: flex;
-    gap: 15px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-  }
-
-  .thumbnail-box {
-    width: 90px;
-    height: 90px;
-    border-radius: 16px;
-    background: #f8fafc;
-    border: 2px solid transparent;
-    padding: 10px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    flex-shrink: 0;
-  }
-
-  .thumbnail-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .thumbnail-box:hover,
-  .thumbnail-box.active {
-    border-color: #00d284;
-    background: #ffffff;
-    box-shadow: 0 10px 20px rgba(0, 210, 132, 0.15);
-    transform: translateY(-5px);
-  }
-
-  /* Product Info */
-  .pro-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: #1e293b;
-    line-height: 1.2;
-    margin-bottom: 20px;
-  }
-
-  .pro-price-box {
-    display: inline-flex;
-    align-items: center;
-    background: #f8fafc;
-    padding: 15px 30px;
-    border-radius: 20px;
-    margin-bottom: 30px;
-    border: 1px solid #e2e8f0;
-  }
-
-  .pro-current-price {
-    font-size: 2rem;
-    font-weight: 900;
-    color: #00d284;
-    margin-right: 15px;
-  }
-
-  .pro-old-price {
-    font-size: 1.1rem;
-    color: #94a3b8;
-    text-decoration: line-through;
-    font-weight: 500;
-    margin-right: 15px;
-  }
-
-  .pro-discount-badge {
-    background: #ff4757;
-    color: white;
-    padding: 5px 12px;
-    border-radius: 10px;
-    font-weight: 800;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
-  }
-
-  /* Selectors */
-  .selection-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #334155;
-    margin-bottom: 12px;
-  }
-
-  .size-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 30px;
-  }
-
-  .size-btn-label {
-    padding: 12px 25px;
-    border-radius: 14px;
-    border: 2px solid #e2e8f0;
-    background: #fff;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    text-align: center;
-    min-width: 80px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .size-btn-label .size-name {
-    display: block;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 2px;
-  }
-
-  .size-btn-label .size-stock {
-    display: block;
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-  }
-
-  .size-btn:checked+.size-btn-label {
-    border-color: #00d284;
-    background: rgba(0, 210, 132, 0.05);
-    box-shadow: 0 4px 15px rgba(0, 210, 132, 0.15);
-  }
-
-  .size-btn:checked+.size-btn-label .size-name {
-    color: #00d284;
-  }
-
-  .size-btn:disabled+.size-btn-label {
-    opacity: 0.4;
-    cursor: not-allowed;
-    background: #f1f5f9;
-  }
-
-  .size-btn:disabled+.size-btn-label::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 10%;
-    width: 80%;
-    height: 2px;
-    background: #94a3b8;
-    transform: translateY(-50%) rotate(-15deg);
-  }
-
-  /* Quantity */
-  .qty-box {
-    display: inline-flex;
-    align-items: center;
-    background: #f8fafc;
-    border-radius: 16px;
-    padding: 5px;
-    border: 2px solid #e2e8f0;
-    margin-bottom: 35px;
-  }
-
-  .qty-ctrl {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: #fff;
-    border-radius: 12px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    color: #1e293b;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
-  }
-
-  .qty-ctrl:hover {
-    background: #e2e8f0;
-  }
-
-  .qty-input {
-    width: 50px;
-    text-align: center;
-    border: none;
-    background: transparent;
-    font-weight: 800;
-    font-size: 1.1rem;
-    color: #1e293b;
-    outline: none;
-  }
-
-  /* Action Buttons */
-  .action-row {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 40px;
-  }
-
-  .btn-premium-add {
-    flex: 1;
-    background: #ffffff;
-    color: #00d284;
-    border: 2px solid #00d284;
-    padding: 16px 20px;
-    border-radius: 20px;
-    font-weight: 800;
-    font-size: 1.1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: all 0.3s ease;
-  }
-
-  .btn-premium-add:hover {
-    background: rgba(0, 210, 132, 0.05);
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0, 210, 132, 0.1);
-  }
-
-  .btn-premium-buy {
-    flex: 1;
-    background: linear-gradient(135deg, #00d284, #00b46e);
-    color: #ffffff;
-    border: none;
-    padding: 16px 20px;
-    border-radius: 20px;
-    font-weight: 800;
-    font-size: 1.1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: all 0.3s ease;
-    box-shadow: 0 15px 30px rgba(0, 210, 132, 0.25);
-  }
-
-  .btn-premium-buy:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 20px 40px rgba(0, 210, 132, 0.4);
-    color: white;
-  }
-
-  /* Guarantees */
-  .guarantees-box {
-    display: flex;
-    justify-content: space-between;
-    background: #f8fafc;
-    border-radius: 20px;
-    padding: 20px;
-    border: 1px dashed #cbd5e1;
-  }
-
-  .guarantee-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #475569;
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  .guarantee-item i {
-    font-size: 1.5rem;
-    background: linear-gradient(135deg, #00d284, #00965e);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  /* Tabs */
-  .premium-tabs {
-    border-bottom: 2px solid #f1f5f9;
-    margin-bottom: 30px;
-    display: flex;
-    gap: 30px;
-  }
-
-  .premium-tab-btn {
-    background: none;
-    border: none;
-    padding: 15px 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #94a3b8;
-    position: relative;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  .premium-tab-btn.active {
-    color: #1e293b;
-  }
-
-  .premium-tab-btn::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 3px;
-    background: #00d284;
-    border-radius: 3px 3px 0 0;
-    transition: width 0.3s ease;
-  }
-
-  .premium-tab-btn.active::after {
-    width: 100%;
-  }
-
-  /* Description & Review */
-  .description-content {
-    color: #475569;
-    font-size: 1.05rem;
-    line-height: 1.8;
-  }
-
-  .review-item {
-    background: #f8fafc;
-    border-radius: 20px;
-    padding: 25px;
-    margin-bottom: 20px;
-    border: 1px solid #f1f5f9;
-  }
-
-  .reviewer-avatar {
-    width: 50px;
-    height: 50px;
-    background: linear-gradient(135deg, #94a3b8, #cbd5e1);
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    font-weight: bold;
-  }
-
-  /* Recommendations */
-  .related-card {
-    background: #fff;
-    border-radius: 24px;
-    overflow: hidden;
-    position: relative;
-    transition: all 0.4s ease;
-    border: 1px solid #f1f5f9;
-    display: block;
-    text-decoration: none;
-  }
-
-  .related-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
-    border-color: #00d284;
-  }
-
-  .rel-img-wrapper {
-    height: 220px;
-    background: #f8fafc;
-    padding: 20px;
-  }
-
-  .rel-img-wrapper img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transition: transform 0.4s;
-  }
-
-  .related-card:hover .rel-img-wrapper img {
-    transform: scale(1.1);
-  }
-
-  .rel-info {
-    padding: 20px;
-    text-align: center;
-  }
-    /* Màu mặc định của lựa chọn màu */
-.color-btn + .size-btn-label {
-    cursor: pointer;
-    border: 1px solid #dee2e6;
-    background-color: #fff;
-    color: #333;
-    transition: all 0.2s ease;
-}
-
-/* Khi màu được chọn */
-.color-btn:checked + .size-btn-label {
-    border: 2px solid #0d6efd;
-    background-color: #e7f1ff;
-    color: #0d6efd;
-    font-weight: 600;
-    opacity: 1 !important;
-}
-
-/* Khi rê chuột */
-.color-btn + .size-btn-label:hover {
-    border-color: #0d6efd;
-}
 </style>
 
 <div id="flash-message" th:if="${message}" class="alert alert-success shadow-lg" role="alert"
      style="position: fixed; top: 100px; right: 20px; z-index: 9999; border-radius: 12px; font-weight: bold;">
-  <i class="fa-solid fa-check-circle me-2"></i> <span th:text="${message}"></span>
+    <i class="fa-solid fa-check-circle me-2"></i> <span th:text="${message}"></span>
 </div>
 
 <div class="container py-2">
-  <!-- Breadcrumbs -->
-  <div class="premium-breadcrumb">
-    <a href="/"><i class="fa-solid fa-house-chimney me-2"></i>Trang chủ</a>
-    <span class="mx-2 text-muted">/</span>
-    <a href="/product/list">Sản phẩm</a>
-    <span class="mx-2 text-muted">/</span>
-    <span class="text-dark fw-bold" th:text="${product.name}"></span>
-  </div>
+    <!-- Breadcrumbs -->
+    <div class="premium-breadcrumb">
+        <a href="/"><i class="fa-solid fa-house-chimney me-2"></i>Trang chủ</a>
+        <span class="mx-2 text-muted">/</span>
+        <a href="/product/list">Sản phẩm</a>
+        <span class="mx-2 text-muted">/</span>
+        <span class="text-dark fw-bold" th:text="${product.name}"></span>
+    </div>
 
-  <!-- Main Product Detail -->
-  <div class="product-detail-wrapper">
-    <div class="row g-5">
+    <!-- Main Product Detail -->
+    <div class="product-detail-wrapper">
+        <div class="row g-5">
 
-      <!-- Left: Gallery -->
-      <div class="col-lg-5">
-        <div class="gallery-section">
-          <!-- Main Image -->
-          <div class="img-showcase">
-            <img th:src="@{|/images/${product.image}|}" id="mainImage" th:alt="${product.name}"
-                 th:if="${product.image != null and product.image != 'upload.png'}">
-            <!-- Fallback if no main image -->
-            <img th:src="@{|/images/upload.png|}" id="mainImage" th:alt="${product.name}"
-                 th:unless="${product.image != null and product.image != 'upload.png'}">
-          </div>
+            <!-- Left: Gallery -->
+            <div class="col-lg-5">
+                <div class="gallery-section">
+                    <!-- Main Image -->
+                    <div class="img-showcase">
+                        <img th:src="@{|/images/${product.image}|}" id="mainImage" th:alt="${product.name}"
+                             th:if="${product.image != null and product.image != 'upload.png'}">
+                        <!-- Fallback if no main image -->
+                        <img th:src="@{|/images/upload.png|}" id="mainImage" th:alt="${product.name}"
+                             th:unless="${product.image != null and product.image != 'upload.png'}">
+                    </div>
 
-          <!-- Thumbnails -->
-          <div class="thumbnail-row">
-            <div class="thumbnail-box active" onclick="changeImage(this)"
-                 th:if="${product.image != null and product.image != 'upload.png'}">
-              <img th:src="@{|/images/${product.image}|}" alt="Thumb">
+                    <!-- Thumbnails -->
+                    <div class="thumbnail-row">
+                        <div class="thumbnail-box active" onclick="changeImage(this)"
+                             th:if="${product.image != null and product.image != 'upload.png'}">
+                            <img th:src="@{|/images/${product.image}|}" alt="Thumb">
+                        </div>
+
+                        <div class="thumbnail-box" onclick="changeImage(this)"
+                             th:if="${product.image1 != null and product.image1 != 'upload.png' and product.image1 != ''}">
+                            <img th:src="@{|/images/${product.image1}|}" alt="Thumb 1">
+                        </div>
+
+                        <div class="thumbnail-box" onclick="changeImage(this)"
+                             th:if="${product.image2 != null and product.image2 != 'upload.png' and product.image2 != ''}">
+                            <img th:src="@{|/images/${product.image2}|}" alt="Thumb 2">
+                        </div>
+
+                        <div class="thumbnail-box" onclick="changeImage(this)"
+                             th:if="${product.image3 != null and product.image3 != 'upload.png' and product.image3 != ''}">
+                            <img th:src="@{|/images/${product.image3}|}" alt="Thumb 3">
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="thumbnail-box" onclick="changeImage(this)"
-                 th:if="${product.image1 != null and product.image1 != 'upload.png' and product.image1 != ''}">
-              <img th:src="@{|/images/${product.image1}|}" alt="Thumb 1">
-            </div>
+            <!-- Right: Product Info -->
+            <div class="col-lg-7">
+                <h1 class="pro-title" th:text="${product.name}"></h1>
 
-            <div class="thumbnail-box" onclick="changeImage(this)"
-                 th:if="${product.image2 != null and product.image2 != 'upload.png' and product.image2 != ''}">
-              <img th:src="@{|/images/${product.image2}|}" alt="Thumb 2">
-            </div>
-
-            <div class="thumbnail-box" onclick="changeImage(this)"
-                 th:if="${product.image3 != null and product.image3 != 'upload.png' and product.image3 != ''}">
-              <img th:src="@{|/images/${product.image3}|}" alt="Thumb 3">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right: Product Info -->
-      <div class="col-lg-7">
-        <h1 class="pro-title" th:text="${product.name}"></h1>
-
-        <!-- Pricing -->
-        <div class="pro-price-box mt-3" id="priceDisplayBox">
-          <th:block th:if="${product.discountRate > 0}">
+                <!-- Pricing -->
+                <div class="pro-price-box mt-3" id="priceDisplayBox">
+                    <th:block th:if="${product.discountRate > 0}">
               <span class="pro-current-price" id="mainDisplayPrice"
                     th:text="${#numbers.formatDecimal(product.price * (1 - product.discountRate), 0, 'COMMA', 0, 'POINT')} + ' ₫'"
                     th:attr="data-discount=${product.discountRate}"></span>
-            <span class="pro-old-price" id="oldDisplayPrice"
-                  th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
-            <span class="pro-discount-badge"
-                  th:text="${'-' + #numbers.formatDecimal(product.discountRate * 100, 0, 0) + '%'}"></span>
-          </th:block>
+                        <span class="pro-old-price" id="oldDisplayPrice"
+                              th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
+                        <span class="pro-discount-badge"
+                              th:text="${'-' + #numbers.formatDecimal(product.discountRate * 100, 0, 0) + '%'}"></span>
+                    </th:block>
 
-          <th:block th:unless="${product.discountRate > 0}">
+                    <th:block th:unless="${product.discountRate > 0}">
               <span class="pro-current-price" id="mainDisplayPrice"
                     th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"
                     data-discount="0"></span>
-          </th:block>
+                    </th:block>
+                </div>
+
+                <form th:action="@{|/cart/${product.id}/addToCart|}" method="post" id="addToCartForm" onsubmit="return validateVariant()">
+
+                    <!-- Dữ liệu biến thể (size - màu - tồn kho), JS đọc để lọc -->
+                    <div id="variantData" class="d-none">
+            <span th:each="s : ${sizes}"
+                  th:attr="data-id=${s.id}, data-size=${s.size}, data-color-id=${s.color != null ? s.color.id : 0}, data-stock=${s.quantity}, data-price=${s.price}"></span>
+                    </div>
+
+                    <!-- Chọn Size (mỗi size chỉ hiện 1 lần) -->
+                    <div class="selection-title">
+                        <i class="fa-solid fa-ruler me-2 text-muted"></i>Chọn Size
+                    </div>
+                    <div class="size-grid" id="sizeGrid"></div>
+
+                    <!-- Chọn Màu (màu không có ở size đang chọn sẽ bị gạch) -->
+                    <div class="selection-title">
+                        <i class="fa-solid fa-palette me-2 text-muted"></i>Chọn Màu
+                    </div>
+                    <div class="size-grid" id="colorGrid" style="margin-bottom: 10px;">
+                        <th:block th:each="color : ${colors}">
+                            <input type="radio"
+                                   class="btn-check color-btn"
+                                   name="colorId"
+                                   th:id="'color-' + ${color.id}"
+                                   th:value="${color.id}"
+                                   onchange="onColorChange()">
+                            <label class="size-btn-label" th:for="'color-' + ${color.id}">
+                                <span class="size-name" th:text="${color.name}"></span>
+                            </label>
+                        </th:block>
+                    </div>
+                    <div id="stockInfo" class="text-muted small mb-3" style="min-height: 20px;"></div>
+
+                    <!-- ID biến thể (ProductSize) gửi lên server -->
+                    <input type="hidden" name="sizeId" id="sizeIdInput">
+
+                    <!-- Quantity -->
+                    <div class="selection-title mt-4"><i class="fa-solid fa-boxes-stacked me-2 text-muted"></i>Số Lượng</div>
+                    <div class="qty-box">
+                        <button type="button" class="qty-ctrl" onclick="updateDetailQty(-1)"><i class="fa-solid fa-minus"
+                                                                                                style="font-size:0.9rem;"></i></button>
+                        <input type="number" name="quantity" id="qtyInput" value="1" min="1" class="qty-input">
+                        <button type="button" class="qty-ctrl" onclick="updateDetailQty(1)"><i class="fa-solid fa-plus"
+                                                                                               style="font-size:0.9rem;"></i></button>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-row">
+                        <button type="submit" class="btn-premium-add">
+                            <i class="fa-solid fa-cart-arrow-down"></i> Thêm Giỏ Hàng
+                        </button>
+                        <button type="button" onclick="buyNow()" class="btn-premium-buy">
+                            <i class="fa-solid fa-bag-shopping"></i> Mua Ngay
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Guarantees -->
+                <div class="guarantees-box mt-4">
+                    <div class="guarantee-item">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>7 Ngày Cân Nhắc</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Hàng Chính Hãng</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>Giao Tốc Độ</span>
+                    </div>
+                </div>
+
+            </div>
         </div>
-
-        <form th:action="@{|/cart/${product.id}/addToCart|}" method="post" id="addToCartForm">
-
-          <!-- Chọn Màu -->
-            <!-- Chọn Màu -->
-            <div class="selection-title">
-                <i class="fa-solid fa-palette me-2 text-muted"></i>Chọn Màu
-            </div>
-
-            <div class="size-grid" id="colorGrid">
-                <th:block th:each="color : ${colors}">
-                    <input type="radio"
-                           class="btn-check color-btn"
-                           name="colorId"
-                           th:id="'color-' + ${color.id}"
-                           th:value="${color.id}"
-                           onchange="updateSizesByColor(this)"
-                           required>
-
-                    <label class="size-btn-label" th:for="'color-' + ${color.id}">
-                        <span class="size-name" th:text="${color.name}"></span>
-                    </label>
-                </th:block>
-            </div>
-
-            <!-- Chọn Size -->
-            <div class="selection-title">
-                <i class="fa-solid fa-ruler me-2 text-muted"></i>Chọn Size
-            </div>
-
-            <div class="size-grid" id="sizeGrid">
-                <th:block th:each="s : ${sizes}">
-                    <input type="radio"
-                           class="btn-check size-btn"
-                           name="sizeId"
-                           th:id="'size-' + ${s.id}"
-                           th:value="${s.id}"
-                           th:disabled="${s.quantity == 0}"
-                           th:attr="data-price=${s.price},
-                        data-color-id=${s.color != null ? s.color.id : 0},
-                        data-stock=${s.quantity}"
-                           onchange="updateDynamicPrice(this)"
-                           required>
-
-                    <label class="size-btn-label" th:for="'size-' + ${s.id}">
-                        <span class="size-name" th:text="${s.size}"></span>
-
-                        <span class="size-stock"
-                              th:text="${s.quantity > 0 ? 'Còn ' + s.quantity : 'Hết hàng'}">
-            </span>
-                    </label>
-                </th:block>
-            </div>
-
-
-          <!-- Quantity -->
-          <div class="selection-title mt-4"><i class="fa-solid fa-boxes-stacked me-2 text-muted"></i>Số Lượng</div>
-          <div class="qty-box">
-            <button type="button" class="qty-ctrl" onclick="updateDetailQty(-1)"><i class="fa-solid fa-minus"
-                                                                                    style="font-size:0.9rem;"></i></button>
-            <input type="number" name="quantity" id="qtyInput" value="1" min="1" class="qty-input">
-            <button type="button" class="qty-ctrl" onclick="updateDetailQty(1)"><i class="fa-solid fa-plus"
-                                                                                   style="font-size:0.9rem;"></i></button>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="action-row">
-            <button type="submit" class="btn-premium-add">
-              <i class="fa-solid fa-cart-arrow-down"></i> Thêm Giỏ Hàng
-            </button>
-            <button type="button" onclick="buyNow()" class="btn-premium-buy">
-              <i class="fa-solid fa-bag-shopping"></i> Mua Ngay
-            </button>
-          </div>
-        </form>
-
-        <!-- Guarantees -->
-        <div class="guarantees-box mt-4">
-          <div class="guarantee-item">
-            <i class="fa-solid fa-rotate-left"></i>
-            <span>7 Ngày Cân Nhắc</span>
-          </div>
-          <div class="guarantee-item">
-            <i class="fa-solid fa-shield-halved"></i>
-            <span>Hàng Chính Hãng</span>
-          </div>
-          <div class="guarantee-item">
-            <i class="fa-solid fa-truck-fast"></i>
-            <span>Giao Tốc Độ</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- Tabs Section -->
-  <div class="product-detail-wrapper" style="padding: 20px 40px;">
-    <div class="premium-tabs nav" role="tablist">
-      <button class="premium-tab-btn active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc-pane"
-              type="button" role="tab">Mô tả sản phẩm</button>
-      <button class="premium-tab-btn" id="review-tab" data-bs-toggle="tab" data-bs-target="#review-pane" type="button"
-              role="tab" th:text="'Đánh giá khách hàng (' + ${reviews.size()} + ')'"></button>
     </div>
 
-    <div class="tab-content mt-4 pt-2 pb-4">
-      <!-- Desc Tab -->
-      <div class="tab-pane fade show active" id="desc-pane" role="tabpanel">
-        <div th:utext="${formattedDescription}" class="description-content"></div>
-      </div>
-
-      <!-- Review Tab -->
-      <div class="tab-pane fade" id="review-pane" role="tabpanel">
-        <div th:if="${reviews.isEmpty()}" class="text-center py-5">
-          <i class="fa-solid fa-comment-slash fa-3x text-muted opacity-50 mb-3"></i>
-          <h4 class="text-secondary fw-bold">Chưa có đánh giá</h4>
-          <p class="text-muted">Hãy là người đầu tiên sở hữu và đánh giá sản phẩm này.</p>
+    <!-- Tabs Section -->
+    <div class="product-detail-wrapper" style="padding: 20px 40px;">
+        <div class="premium-tabs nav" role="tablist">
+            <button class="premium-tab-btn active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc-pane"
+                    type="button" role="tab">Mô tả sản phẩm</button>
+            <button class="premium-tab-btn" id="review-tab" data-bs-toggle="tab" data-bs-target="#review-pane" type="button"
+                    role="tab" th:text="'Đánh giá khách hàng (' + ${reviews.size()} + ')'"></button>
         </div>
 
-        <div th:each="feedback : ${reviews}" class="review-item">
-          <div class="d-flex gap-4">
-            <div class="reviewer-avatar">
-              <i class="fa-solid fa-user"></i>
+        <div class="tab-content mt-4 pt-2 pb-4">
+            <!-- Desc Tab -->
+            <div class="tab-pane fade show active" id="desc-pane" role="tabpanel">
+                <div th:utext="${formattedDescription}" class="description-content"></div>
             </div>
-            <div class="flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h5 class="fw-bold text-dark m-0" th:text="${feedback.account.fullname}">User Name</h5>
-                <span class="text-muted small fw-medium"
-                      th:text="${#dates.format(feedback.reviewday, 'dd/MM/yyyy')}"></span>
-              </div>
-              <div class="mb-3" style="color: #fbbf24;">
+
+            <!-- Review Tab -->
+            <div class="tab-pane fade" id="review-pane" role="tabpanel">
+                <div th:if="${reviews.isEmpty()}" class="text-center py-5">
+                    <i class="fa-solid fa-comment-slash fa-3x text-muted opacity-50 mb-3"></i>
+                    <h4 class="text-secondary fw-bold">Chưa có đánh giá</h4>
+                    <p class="text-muted">Hãy là người đầu tiên sở hữu và đánh giá sản phẩm này.</p>
+                </div>
+
+                <div th:each="feedback : ${reviews}" class="review-item">
+                    <div class="d-flex gap-4">
+                        <div class="reviewer-avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="fw-bold text-dark m-0" th:text="${feedback.account.fullname}">User Name</h5>
+                                <span class="text-muted small fw-medium"
+                                      th:text="${#dates.format(feedback.reviewday, 'dd/MM/yyyy')}"></span>
+                            </div>
+                            <div class="mb-3" style="color: #fbbf24;">
                   <span th:each="i : ${#numbers.sequence(1, 5)}">
                     <i th:class="${i <= feedback.star} ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
                   </span>
-              </div>
-              <p class="text-secondary mb-0" style="font-size: 1.05rem;" th:text="${feedback.review}"></p>
+                            </div>
+                            <div th:if="${feedback.variant != null and !feedback.variant.isEmpty()}" class="text-muted small mb-2">
+                                <i class="fa-solid fa-tag me-1"></i> Phân loại: <span th:text="${feedback.variant}"></span>
+                            </div>
+                            <p class="text-secondary mb-0" style="font-size: 1.05rem;" th:text="${feedback.review}"></p>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <!-- Related Products -->
-  <div class="mb-5 pb-5">
-    <h3 class="fw-bold text-dark mb-4 ms-2" style="font-size: 1.8rem;"><i class="fa-solid fa-gem text-primary me-2"
-                                                                          style="color: #00d284 !important;"></i>Thế Giới Phong Cách Tương Tự</h3>
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-      <div class="col" th:each="item : ${relatedProducts.content}">
-        <a th:href="@{|/product/${item.id}|}" class="related-card">
-          <div class="rel-img-wrapper">
-            <img th:src="@{|/images/${item.image}|}" th:alt="${item.name}" onerror="this.src='/images/upload.png'">
-          </div>
-          <div class="rel-info">
-            <h6 class="text-dark fw-bold mb-2"
-                style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"
-                th:text="${item.name}"></h6>
-            <th:block th:if="${item.discountRate > 0}">
-              <div class="text-muted small text-decoration-line-through"
-                   th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
-              <div class="fw-bold" style="color: #00d284; font-size: 1.15rem;"
-                   th:text="${#numbers.formatDecimal(item.price * (1 - item.discountRate), 0, 'COMMA', 0, 'POINT')} + ' ₫'">
-              </div>
-            </th:block>
-            <th:block th:unless="${item.discountRate > 0}">
-              <div class="fw-bold" style="color: #00d284; font-size: 1.15rem;"
-                   th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
-            </th:block>
-          </div>
-        </a>
-      </div>
+    <!-- Related Products -->
+    <div class="mb-5 pb-5">
+        <h3 class="fw-bold text-dark mb-4 ms-2" style="font-size: 1.8rem;"><i class="fa-solid fa-gem text-primary me-2"
+                                                                              style="color: #00d284 !important;"></i>Thế Giới Phong Cách Tương Tự</h3>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+            <div class="col" th:each="item : ${relatedProducts.content}">
+                <a th:href="@{|/product/${item.id}|}" class="related-card">
+                    <div class="rel-img-wrapper">
+                        <img th:src="@{|/images/${item.image}|}" th:alt="${item.name}" onerror="this.src='/images/upload.png'">
+                    </div>
+                    <div class="rel-info">
+                        <h6 class="text-dark fw-bold mb-2"
+                            style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"
+                            th:text="${item.name}"></h6>
+                        <th:block th:if="${item.discountRate > 0}">
+                            <div class="text-muted small text-decoration-line-through"
+                                 th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            <div class="fw-bold" style="color: #00d284; font-size: 1.15rem;"
+                                 th:text="${#numbers.formatDecimal(item.price * (1 - item.discountRate), 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                            </div>
+                        </th:block>
+                        <th:block th:unless="${item.discountRate > 0}">
+                            <div class="fw-bold" style="color: #00d284; font-size: 1.15rem;"
+                                 th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                        </th:block>
+                    </div>
+                </a>
+            </div>
+        </div>
     </div>
-  </div>
 
 </div>
 
 <script>
-  // Image Switcher Smooth
-  function changeImage(element) {
-    const mainImg = document.getElementById('mainImage');
-    const newSrc = element.querySelector('img').getAttribute('src');
+    // Image Switcher Smooth
+    function changeImage(element) {
+      const mainImg = document.getElementById('mainImage');
+      const newSrc = element.querySelector('img').getAttribute('src');
 
-    // Smooth transition
-    mainImg.style.transform = 'scale(0.95)';
-    mainImg.style.opacity = '0.5';
+      // Smooth transition
+      mainImg.style.transform = 'scale(0.95)';
+      mainImg.style.opacity = '0.5';
 
-    setTimeout(() => {
-      mainImg.src = newSrc;
-      mainImg.style.transform = 'scale(1)';
-      mainImg.style.opacity = '1';
-    }, 200);
+      setTimeout(() => {
+        mainImg.src = newSrc;
+        mainImg.style.transform = 'scale(1)';
+        mainImg.style.opacity = '1';
+      }, 200);
 
-    // Active state
-    document.querySelectorAll('.thumbnail-box').forEach(box => box.classList.remove('active'));
-    element.classList.add('active');
-  }
-
-  // Modern Quantity Logic
-  function updateDetailQty(change) {
-    const input = document.getElementById('qtyInput');
-    let val = parseInt(input.value) + change;
-    if (val < 1) val = 1;
-    input.value = val;
-  }
-
-  // Buy Now Logic
-  function buyNow() {
-    const colorChecked = document.querySelector('input[name="colorId"]:checked');
-    const sizeChecked = document.querySelector('input[name="sizeId"]:checked');
-    if (!colorChecked || !sizeChecked) {
-      alert("Bạn quên chọn màu hoặc kích thước! Vui lòng chọn đầy đủ nhé.");
-      return;
+      // Active state
+      document.querySelectorAll('.thumbnail-box').forEach(box => box.classList.remove('active'));
+      element.classList.add('active');
     }
-    const form = document.getElementById('addToCartForm');
-    form.submit();
-  }
 
-
-// Cập nhật size khi chọn màu
-function updateSizesByColor(colorRadio) {
-    const selectedColorId = String(colorRadio.value);
-    const sizeBtns = document.querySelectorAll('.size-btn');
-
-    sizeBtns.forEach(btn => {
-        btn.checked = false;
-
-        const btnColorId = String(btn.dataset.colorId);
-        const stock = parseInt(btn.dataset.stock || '0', 10);
-
-        const isCorrectColor = btnColorId === selectedColorId;
-        const isAvailable = stock > 0;
-
-        btn.disabled = !(isCorrectColor && isAvailable);
-    });
-
-    // Chọn size đầu tiên còn hàng
-    const availableSizes = Array.from(sizeBtns)
-        .filter(btn => !btn.disabled);
-
-    if (availableSizes.length > 0) {
-        availableSizes[0].click();
+    // Modern Quantity Logic
+    function updateDetailQty(change) {
+      const input = document.getElementById('qtyInput');
+      let val = parseInt(input.value) + change;
+      if (val < 1) val = 1;
+      const max = parseInt(input.max);
+      if (!isNaN(max) && val > max) val = max;
+      input.value = val;
     }
-}
 
-// Cập nhật giá khi chọn size
-function updateDynamicPrice(radio) {
-    const price = parseFloat(radio.dataset.price);
-    const display = document.getElementById('mainDisplayPrice');
-
-    if (!display || isNaN(price)) return;
-
-    const discount = parseFloat(display.dataset.discount || '0');
-    const finalPrice = price * (1 - discount);
-
-    display.innerText =
-        new Intl.NumberFormat('vi-VN').format(finalPrice) + ' ₫';
-}
-
-// Tự động chọn màu đầu tiên
-document.addEventListener('DOMContentLoaded', function () {
-    const firstColor = document.querySelector('.color-btn:not(:disabled)');
-
-    if (firstColor) {
-        firstColor.click();
+    // Buy Now Logic
+    function buyNow() {
+      if (!validateVariant()) return;
+      document.getElementById('addToCartForm').submit();
     }
-});
 
-// Cập nhật giá khi chọn size
-function updateDynamicPrice(radio) {
-    const customPrice = radio.getAttribute('data-price');
-
-    if (customPrice && customPrice !== 'null') {
-        const price = parseFloat(customPrice);
-        const mainDisplayElement = document.getElementById('mainDisplayPrice');
-
-        if (!mainDisplayElement || isNaN(price)) return;
-
-        const discountRate = parseFloat(
-            mainDisplayElement.getAttribute('data-discount') || '0'
-        );
-
-        const finalPrice = price * (1 - discountRate);
-
-        mainDisplayElement.innerText =
-            new Intl.NumberFormat('vi-VN').format(finalPrice) + ' ₫';
+    // Kiểm tra đã chọn đủ size + màu (có biến thể hợp lệ) chưa
+    function validateVariant() {
+      const sizeId = document.getElementById('sizeIdInput').value;
+      if (!sizeId) {
+        alert("Bạn quên chọn size hoặc màu! Vui lòng chọn đầy đủ nhé.");
+        return false;
+      }
+      return true;
     }
-}
 
-// Tự động chọn màu đầu tiên khi tải trang
-document.addEventListener('DOMContentLoaded', function () {
-    const firstColor = document.querySelector('.color-btn:not(:disabled)');
 
-    if (firstColor) {
-        firstColor.click();
+    // ================== CHỌN SIZE -> LỌC MÀU ==================
+    const variants = Array.from(document.querySelectorAll('#variantData span')).map(el => ({
+      id: el.dataset.id,
+      size: el.dataset.size,
+      colorId: String(el.dataset.colorId),
+      stock: parseInt(el.dataset.stock || '0', 10),
+      price: el.dataset.price ? parseFloat(el.dataset.price) : null
+    }));
+
+    const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL'];
+
+    function sizeCompare(a, b) {
+      const ia = SIZE_ORDER.indexOf(String(a).toUpperCase());
+      const ib = SIZE_ORDER.indexOf(String(b).toUpperCase());
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      const na = parseFloat(a), nb = parseFloat(b);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return String(a).localeCompare(String(b));
     }
-});
 
-  // Dynamic Price Update
-  function updateDynamicPrice(radio) {
-    const customPrice = radio.getAttribute('data-price');
-    if (customPrice && customPrice !== 'null' && customPrice !== '') {
-      let p = parseFloat(customPrice);
-      let mainDisplayElement = document.getElementById('mainDisplayPrice');
-      let discountRate = parseFloat(mainDisplayElement.getAttribute('data-discount') || 0);
+    function findVariant(size, colorId) {
+      return variants.find(v => v.size === size && v.colorId === String(colorId));
+    }
 
-      let finalPrice = p * (1 - discountRate);
+    const baseMainPrice = document.getElementById('mainDisplayPrice')
+            ? document.getElementById('mainDisplayPrice').innerText : '';
+    const oldPriceEl = document.getElementById('oldDisplayPrice');
+    const baseOldPrice = oldPriceEl ? oldPriceEl.innerText : '';
 
-      mainDisplayElement.innerText = new Intl.NumberFormat('vi-VN').format(finalPrice) + ' ₫';
-      let oldPriceElem = document.getElementById('oldDisplayPrice');
-      if (oldPriceElem) {
-        oldPriceElem.innerText = new Intl.NumberFormat('vi-VN').format(p) + ' ₫';
+    // Vẽ danh sách size (không trùng). Size hết hàng ở mọi màu -> gạch
+    function renderSizes() {
+      const grid = document.getElementById('sizeGrid');
+      const sizes = Array.from(new Set(variants.map(v => v.size))).sort(sizeCompare);
+      grid.innerHTML = '';
+      sizes.forEach((size, i) => {
+        const inStock = variants.some(v => v.size === size && v.stock > 0);
+        const id = 'size-opt-' + i;
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.className = 'btn-check size-btn';
+        input.name = 'sizeLabel';
+        input.id = id;
+        input.value = size;
+        input.disabled = !inStock;
+        input.addEventListener('change', onSizeChange);
+
+        const label = document.createElement('label');
+        label.className = 'size-btn-label';
+        label.htmlFor = id;
+        const span = document.createElement('span');
+        span.className = 'size-name';
+        span.textContent = size;
+        label.appendChild(span);
+
+        grid.appendChild(input);
+        grid.appendChild(label);
+      });
+    }
+
+    // Khi chọn size: màu nào không có (hoặc hết hàng) ở size này thì gạch đi
+    function onSizeChange() {
+      const sizeInput = document.querySelector('input[name="sizeLabel"]:checked');
+      if (!sizeInput) return;
+      const size = sizeInput.value;
+
+      const colorBtns = Array.from(document.querySelectorAll('.color-btn'));
+      colorBtns.forEach(btn => {
+        const v = findVariant(size, btn.value);
+        btn.disabled = !(v && v.stock > 0);
+      });
+
+      // Giữ màu đang chọn nếu còn hợp lệ, không thì chọn màu đầu tiên còn hàng
+      let current = colorBtns.find(b => b.checked && !b.disabled);
+      if (!current) {
+        colorBtns.forEach(b => b.checked = false);
+        current = colorBtns.find(b => !b.disabled);
+        if (current) current.checked = true;
+      }
+      syncVariant();
+    }
+
+    function onColorChange() {
+      syncVariant();
+    }
+
+    // Cập nhật sizeId gửi đi, giá, tồn kho theo (size, màu) đang chọn
+    function syncVariant() {
+      const sizeInput = document.querySelector('input[name="sizeLabel"]:checked');
+      const colorInput = document.querySelector('input[name="colorId"]:checked');
+      const hidden = document.getElementById('sizeIdInput');
+      const stockInfo = document.getElementById('stockInfo');
+      const qty = document.getElementById('qtyInput');
+
+      const v = (sizeInput && colorInput) ? findVariant(sizeInput.value, colorInput.value) : null;
+
+      if (!v || v.stock <= 0) {
+        hidden.value = '';
+        stockInfo.textContent = sizeInput ? 'Vui lòng chọn màu' : '';
+        return;
+      }
+
+      hidden.value = v.id;
+      stockInfo.textContent = 'Còn ' + v.stock + ' sản phẩm';
+      applyPrice(v.price);
+
+      if (qty) {
+        qty.max = v.stock;
+        if (parseInt(qty.value) > v.stock) qty.value = v.stock;
       }
     }
-  }
 
-  // Update Color ID when size/color is selected
-  function updateColorId(radio) {
-    const colorId = radio.getAttribute('data-color-id');
-    if (colorId) {
-      document.getElementById('colorIdInput').value = colorId;
-    }
-  }
+    // Cập nhật giá theo biến thể (không có giá riêng thì về giá gốc)
+    function applyPrice(price) {
+      const main = document.getElementById('mainDisplayPrice');
+      if (!main) return;
+      const discountRate = parseFloat(main.getAttribute('data-discount') || '0');
+      const fmt = n => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
 
-  // Auto hide flash message
-  setTimeout(function () {
-    const msg = document.getElementById("flash-message");
-    if (msg) {
-      msg.style.transform = "translateY(-20px)";
-      msg.style.opacity = "0";
-      msg.style.transition = "all 0.5s ease";
-      setTimeout(() => msg.remove(), 500);
+      if (price === null || isNaN(price)) {
+        main.innerText = baseMainPrice;
+        if (oldPriceEl) oldPriceEl.innerText = baseOldPrice;
+        return;
+      }
+      main.innerText = fmt(price * (1 - discountRate));
+      if (oldPriceEl) oldPriceEl.innerText = fmt(price);
     }
-  }, 3500);
 
-  // Auto-select first color khi trang load
-  document.addEventListener("DOMContentLoaded", function () {
-    const firstColor = document.querySelector('.color-btn:not(:disabled)');
-    if (firstColor) {
-      firstColor.click();
-    }
-  });
+    // Khi tải trang: vẽ size và tự chọn size đầu tiên còn hàng
+    document.addEventListener('DOMContentLoaded', function () {
+      renderSizes();
+      const first = document.querySelector('.size-btn:not(:disabled)');
+      if (first) {
+        first.checked = true;
+        onSizeChange();
+      } else {
+        document.getElementById('stockInfo').textContent = 'Sản phẩm tạm hết hàng';
+      }
+    });
+
+    // Auto hide flash message
+    setTimeout(function () {
+      const msg = document.getElementById("flash-message");
+      if (msg) {
+        msg.style.transform = "translateY(-20px)";
+        msg.style.opacity = "0";
+        msg.style.transition = "all 0.5s ease";
+        setTimeout(() => msg.remove(), 500);
+      }
+    }, 3500);
 </script>
 
 </body>

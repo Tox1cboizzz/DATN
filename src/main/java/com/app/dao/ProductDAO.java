@@ -18,6 +18,7 @@ import org.springframework.data.repository.query.Param;
 
 @Repository
 public interface ProductDAO extends JpaRepository<Product, Integer> {
+    boolean existsByColor_Id(Integer colorId);
     @Query("""
     SELECT p FROM Product p
     WHERE p.available = true OR p.available IS NULL
@@ -25,42 +26,42 @@ public interface ProductDAO extends JpaRepository<Product, Integer> {
 """)
     List<Product> findTop8ByAvailableTrueOrAvailableIsNullOrderByCreateDateDesc(Pageable pageable);
 
-        @Query("SELECT p, SUM(od.quantity), " +
-                "(SELECT COUNT(f) FROM FeedBacks f WHERE f.product = p) " +
-                "FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
-                "GROUP BY p ORDER BY SUM(od.quantity) DESC")
-        List<Object[]> findBestSellingProductsWithStats();
+    @Query("SELECT p, SUM(od.quantity), " +
+            "(SELECT COUNT(f) FROM FeedBacks f WHERE f.product = p) " +
+            "FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
+            "GROUP BY p ORDER BY SUM(od.quantity) DESC")
+    List<Object[]> findBestSellingProductsWithStats();
 
-        @Query("SELECT p FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
-                        "GROUP BY p ORDER BY SUM(od.quantity) DESC")
-        List<Product> findBestSellingProducts();
+    @Query("SELECT p FROM Product p JOIN OrderDetail od ON p.id = od.product.id " +
+            "GROUP BY p ORDER BY SUM(od.quantity) DESC")
+    List<Product> findBestSellingProducts();
 
-        @Query("SELECT p FROM Product p WHERE p.price BETWEEN ?1 AND ?2")
-        Page<Product> findByPriceRange(Double fromPrice, Double toPrice, Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.price BETWEEN ?1 AND ?2")
+    Page<Product> findByPriceRange(Double fromPrice, Double toPrice, Pageable pageable);
 
-        @Query("SELECT p FROM Product p WHERE p.price BETWEEN ?1 AND ?2 AND p.category.id IN ?3")
-        Page<Product> findByPriceRangeAndCategoryIds(Double fromPrice, Double toPrice, List<Integer> categoryIds,
-                        Pageable pageable);
+    @Query("SELECT p FROM Product p WHERE p.price BETWEEN ?1 AND ?2 AND p.category.id IN ?3")
+    Page<Product> findByPriceRangeAndCategoryIds(Double fromPrice, Double toPrice, List<Integer> categoryIds,
+                                                 Pageable pageable);
 
-        Long countByCategoryId(Integer categoryId);
+    Long countByCategoryId(Integer categoryId);
 
-        Page<Product> findByCategoryId(Integer categoryId, Pageable pageable);
+    Page<Product> findByCategoryId(Integer categoryId, Pageable pageable);
 
-        @Query(value = "select p from Product p where p.name like ?1")
-        Page<Product> findByName(String name, Pageable pageable);
+    @Query(value = "select p from Product p where p.name like ?1")
+    Page<Product> findByName(String name, Pageable pageable);
 
-        Page<Product> findByPriceBetween(double minPrice, double maxPrice, Pageable pageable);
+    Page<Product> findByPriceBetween(double minPrice, double maxPrice, Pageable pageable);
 
-        Page<Product> findByPriceBetweenAndCategoryIn(double minPrice, double maxPrice, List<Category> categories,
-                        Pageable pageable);
+    Page<Product> findByPriceBetweenAndCategoryIn(double minPrice, double maxPrice, List<Category> categories,
+                                                  Pageable pageable);
 
-        @Query("SELECT p.category.id, p.category.name, COUNT(p) FROM Product p GROUP BY p.category.id, p.category.name")
-        List<Object[]> countProductsByCategory();
+    @Query("SELECT p.category.id, p.category.name, COUNT(p) FROM Product p GROUP BY p.category.id, p.category.name")
+    List<Object[]> countProductsByCategory();
 
-        @Query("SELECT ps FROM ProductSize ps WHERE ps.product.id = ?1")
-        List<ProductSize> findSizesByProductId(Integer productId);
+    @Query("SELECT ps FROM ProductSize ps WHERE ps.product.id = ?1")
+    List<ProductSize> findSizesByProductId(Integer productId);
 
-        @Query("""
+    @Query("""
                             SELECT
                                 p.id AS id,
                                 p.image AS image,
@@ -90,12 +91,19 @@ public interface ProductDAO extends JpaRepository<Product, Integer> {
                                 b.name, b.id, c.name, c.id, cat.name, cat.id,
                                 p.price, p.discountRate, p.description, p.available, p.createDate
                         """)
-        Page<ProductTableDTO> findAllForTable(Pageable pageable);
+    Page<ProductTableDTO> findAllForTable(Pageable pageable);
 
-        @org.springframework.data.jpa.repository.Modifying
-        @org.springframework.transaction.annotation.Transactional
-        @Query("UPDATE Product p SET p.discountRate = :rate")
-        void updateGlobalDiscount(@org.springframework.data.repository.query.Param("rate") java.math.BigDecimal rate);
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("UPDATE Product p SET p.discountRate = :rate")
+    void updateGlobalDiscount(@org.springframework.data.repository.query.Param("rate") java.math.BigDecimal rate);
+
+    // Sản phẩm được đánh giá cao: điểm TB >= 4 sao và có tối thiểu 5 đánh giá, xếp theo điểm sao TB
+    @Query("SELECT p, AVG(f.star), COUNT(f) FROM FeedBacks f JOIN f.product p " +
+            "WHERE p.available = true OR p.available IS NULL " +
+            "GROUP BY p HAVING AVG(f.star) >= 4.0 AND COUNT(f) >= 5 " +
+            "ORDER BY AVG(f.star) DESC, COUNT(f) DESC, p.createDate DESC")
+    List<Object[]> findTopRatedProductsWithStats(Pageable pageable);
 
     @Query("SELECT od.product.id, SUM(od.quantity) FROM OrderDetail od GROUP BY od.product.id")
     List<Object[]> countSoldByProduct();

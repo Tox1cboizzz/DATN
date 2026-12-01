@@ -10,6 +10,9 @@ import com.app.entity.Color;
 
 @Repository
 public interface ColorDAO extends JpaRepository<Color, Integer> {
-  @Query("SELECT c, COUNT(p) FROM Color c LEFT JOIN c.products p GROUP BY c")
-  List<Object[]> findAllColorsWithProductCount();
+    @Query("SELECT c, COUNT(p) FROM Color c LEFT JOIN c.products p GROUP BY c")
+    List<Object[]> findAllColorsWithProductCount();
+
+    // Kiểm tra trùng tên màu (không phân biệt hoa thường)
+    boolean existsByNameIgnoreCase(String name);
 }

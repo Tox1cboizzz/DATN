@@ -53,14 +53,14 @@ app.controller("variant-ctrl", function ($scope, $http) {
             $scope.isEdit = true;
             $scope.form = angular.copy(variant);
             if (!$scope.form.color) {
-                $scope.form.color = { id: $scope.colors[0]?.id };
+                $scope.form.color = {};
             }
         } else {
             $scope.isEdit = false;
             $scope.form = {
                 id: null,
                 size: "",
-                color: { id: $scope.colors[0]?.id },
+                color: { id: null },
                 price: $scope.selectedProduct.price || 0,
                 quantity: 1,
                 product: { id: $scope.selectedProduct.id }
@@ -77,6 +77,9 @@ app.controller("variant-ctrl", function ($scope, $http) {
     $scope.saveVariant = function () {
         if (!$scope.form.size || $scope.form.size.trim() === "") {
             return alert("Vui lòng nhập kích thước!");
+        }
+        if (!$scope.form.color || !$scope.form.color.id) {
+            return alert("Vui lòng chọn màu sắc cho biến thể!");
         }
         if ($scope.form.quantity == null || $scope.form.quantity < 0) {
             return alert("Tồn kho phải là số không âm!");
