@@ -1,635 +1,637 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{/layout/layout.html :: dynamic(~{::title},~{::body})}">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Kho Voucher</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho Voucher</title>
 </head>
 <body>
-	<div class="breadcrumb">
-		<a href="/">Trang chủ</a>
-		<span>&nbsp;>&nbsp;</span>
-		<a href="/vouchers">Kho Voucher</a>
-	</div>
+<div class="breadcrumb">
+    <a href="/">Trang chủ</a>
+    <span>&nbsp;>&nbsp;</span>
+    <a href="/vouchers">Kho Voucher</a>
+</div>
 
-	<section class="voucher-catalog-section">
-		<div class="container-voucher">
-			<h1 class="voucher-catalog-title">
-				<i class="fa-solid fa-ticket"></i> Kho Voucher
-			</h1>
-			<p class="voucher-catalog-subtitle">Khám phá và nhận ngay các mã giảm giá hấp dẫn</p>
+<section class="voucher-catalog-section">
+    <div class="container-voucher">
+        <h1 class="voucher-catalog-title">
+            <i class="fa-solid fa-ticket"></i> Kho Voucher
+        </h1>
+        <p class="voucher-catalog-subtitle">Khám phá và nhận ngay các mã giảm giá hấp dẫn</p>
 
-			<!-- Search and Filter Bar -->
-			<div class="voucher-filter-bar">
-				<div class="voucher-search-box">
-					<i class="fa-solid fa-magnifying-glass"></i>
-					<input type="text" 
-						   id="voucher-search-input" 
-						   class="voucher-search-input" 
-						   placeholder="Tìm kiếm voucher theo tên hoặc mã..."
-						   onkeyup="filterVouchers()">
-				</div>
-				<div class="voucher-filter-options">
-					<select id="voucher-type-filter" class="voucher-filter-select" onchange="filterVouchers()">
-						<option value="all">Tất cả loại</option>
-						<option value="PERCENTAGE">Giảm theo %</option>
-						<option value="FIXED_AMOUNT">Giảm số tiền</option>
-					</select>
-				</div>
-			</div>
+        <!-- Search and Filter Bar -->
+        <div class="voucher-filter-bar">
+            <div class="voucher-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text"
+                       id="voucher-search-input"
+                       class="voucher-search-input"
+                       placeholder="Tìm kiếm voucher theo tên hoặc mã..."
+                       onkeyup="filterVouchers()">
+            </div>
+            <div class="voucher-filter-options">
+                <select id="voucher-type-filter" class="voucher-filter-select" onchange="filterVouchers()">
+                    <option value="all">Tất cả loại</option>
+                    <option value="PERCENTAGE">Giảm theo %</option>
+                    <option value="FIXED_AMOUNT">Giảm số tiền</option>
+                </select>
+            </div>
+        </div>
 
-			<!-- Tabs -->
-			<div class="voucher-tabs">
-				<button class="voucher-tab active" onclick="switchTab('all')" id="tab-all">
-					<i class="fa-solid fa-list"></i> Tất cả voucher
-					<span class="voucher-count" id="count-all" th:text="${#lists.size(allVouchers)}">0</span>
-				</button>
-				<button class="voucher-tab" 
-						onclick="switchTab('saved')" 
-						id="tab-saved"
-						th:if="${isAuthenticated}">
-					<i class="fa-solid fa-bookmark"></i> Voucher của tôi
-					<span class="voucher-count" id="count-saved" th:text="${#lists.size(savedVouchers)}">0</span>
-				</button>
-				<div th:if="${!isAuthenticated}" class="voucher-login-prompt">
-					<a href="/login/form">Đăng nhập để xem voucher đã lưu</a>
-				</div>
-			</div>
+        <!-- Tabs -->
+        <div class="voucher-tabs">
+            <button class="voucher-tab active" onclick="switchTab('all')" id="tab-all">
+                <i class="fa-solid fa-list"></i> Tất cả voucher
+                <span class="voucher-count" id="count-all" th:text="${#lists.size(allVouchers)}">0</span>
+            </button>
+            <button class="voucher-tab"
+                    onclick="switchTab('saved')"
+                    id="tab-saved"
+                    th:if="${isAuthenticated}">
+                <i class="fa-solid fa-bookmark"></i> Voucher của tôi
+                <span class="voucher-count" id="count-saved" th:text="${#lists.size(savedVouchers)}">0</span>
+            </button>
+            <div th:if="${!isAuthenticated}" class="voucher-login-prompt">
+                <a href="/login/form">Đăng nhập để xem voucher đã lưu</a>
+            </div>
+        </div>
 
-			<!-- Tab Content: All Vouchers -->
-			<div id="tab-content-all" class="voucher-tab-content active">
-				<div th:if="${allVouchers == null or allVouchers.isEmpty()}" class="no-vouchers">
-					<i class="fa-solid fa-ticket-slash"></i>
-					<p>Hiện tại không có voucher nào đang hoạt động</p>
-				</div>
+        <!-- Tab Content: All Vouchers -->
+        <div id="tab-content-all" class="voucher-tab-content active">
+            <div th:if="${allVouchers == null or allVouchers.isEmpty()}" class="no-vouchers">
+                <i class="fa-solid fa-ticket-slash"></i>
+                <p>Hiện tại không có voucher nào đang hoạt động</p>
+            </div>
 
-				<div th:if="${allVouchers != null and !allVouchers.isEmpty()}" 
-					 class="voucher-catalog-grid" 
-					 id="voucher-grid-all">
-					<div th:each="voucher : ${allVouchers}" 
-						 class="voucher-catalog-card" 
-						 th:attr="data-voucher-id=${voucher.id}, data-voucher-code=${voucher.code}, data-voucher-type=${voucher.discountType}, data-voucher-name=${voucher.name}">
-						<div class="voucher-card-header voucher-style">
-							<div class="voucher-card-badge">
+            <div th:if="${allVouchers != null and !allVouchers.isEmpty()}"
+                 class="voucher-catalog-grid"
+                 id="voucher-grid-all">
+                <div th:each="voucher : ${allVouchers}"
+                     class="voucher-catalog-card"
+                     th:attr="data-voucher-id=${voucher.id}, data-voucher-code=${voucher.code}, data-voucher-type=${voucher.discountType}, data-voucher-name=${voucher.name}">
+                    <div class="voucher-card-header voucher-style">
+                        <div class="voucher-card-badge">
 								<span th:if="${voucher.discountType == 'PERCENTAGE'}" class="badge-percentage">
 									<span class="badge-value" th:text="${voucher.discountValue}">10</span>%
 								</span>
-								<span th:if="${voucher.discountType == 'FIXED_AMOUNT'}" class="badge-amount">
+                            <span th:if="${voucher.discountType == 'FIXED_AMOUNT'}" class="badge-amount">
 									<span class="badge-currency">₫</span>
 									<span class="badge-value" th:text="${#numbers.formatDecimal(voucher.discountValue, 0, 'COMMA', 0, 'POINT')}">50,000</span>
 								</span>
-							</div>
-							<div class="voucher-card-code">
-								<span class="code-label">Mã:</span>
-								<span class="code-value" th:text="${voucher.code}">VOUCHER1</span>
-							</div>
-						</div>
+                        </div>
+                        <div class="voucher-card-code">
+                            <span th:if="${voucher.vipOnly}" style="background:#fbbf24;color:#0f172a;font-weight:800;font-size:0.7rem;padding:2px 8px;border-radius:8px;margin-right:6px;">VIP</span>
+                            <span class="code-label">Mã:</span>
+                            <span class="code-value" th:text="${voucher.code}">VOUCHER1</span>
+                        </div>
+                    </div>
 
-						<div class="voucher-card-body">
-							<h3 class="voucher-card-name" th:text="${voucher.name != null ? voucher.name : 'Không có tên'}">
-								Tên voucher
-							</h3>
+                    <div class="voucher-card-body">
+                        <h3 class="voucher-card-name" th:text="${voucher.name != null ? voucher.name : 'Không có tên'}">
+                            Tên voucher
+                        </h3>
 
-							<div class="voucher-card-conditions">
-								<div th:if="${voucher.minPurchase != null}" class="condition-item">
-									<i class="fa-solid fa-shopping-cart"></i>
-									<span>Đơn tối thiểu: <strong th:text="${#numbers.formatDecimal(voucher.minPurchase, 0, 'COMMA', 0, 'POINT')} + ' ₫'">100,000 ₫</strong></span>
-								</div>
-								<div class="condition-item">
-									<i class="fa-solid fa-calendar"></i>
-									<span>HSD: <strong th:text="${#dates.format(voucher.endDate, 'dd/MM/yyyy')}">31/12/2025</strong></span>
-								</div>
-								<div th:if="${voucher.maxDiscount != null and voucher.discountType == 'PERCENTAGE'}" class="condition-item">
-									<i class="fa-solid fa-tag"></i>
-									<span>Tối đa: <strong th:text="${#numbers.formatDecimal(voucher.maxDiscount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">50,000 ₫</strong></span>
-								</div>
-								<!-- Hiển thị số lượt còn lại cho user (nếu voucher cho phép dùng nhiều lần) -->
-								<div th:if="${isAuthenticated and voucher.maxUsagePerUser != null and voucher.maxUsagePerUser > 1 and userVoucherMap != null and userVoucherMap.containsKey(voucher.id)}" 
-									 class="condition-item" style="color: #ff6b6b;">
-									<i class="fa-solid fa-repeat"></i>
-									<span th:with="userVoucher=${userVoucherMap.get(voucher.id)}">
+                        <div class="voucher-card-conditions">
+                            <div th:if="${voucher.minPurchase != null}" class="condition-item">
+                                <i class="fa-solid fa-shopping-cart"></i>
+                                <span>Đơn tối thiểu: <strong th:text="${#numbers.formatDecimal(voucher.minPurchase, 0, 'COMMA', 0, 'POINT')} + ' ₫'">100,000 ₫</strong></span>
+                            </div>
+                            <div class="condition-item">
+                                <i class="fa-solid fa-calendar"></i>
+                                <span>HSD: <strong th:text="${#dates.format(voucher.endDate, 'dd/MM/yyyy')}">31/12/2025</strong></span>
+                            </div>
+                            <div th:if="${voucher.maxDiscount != null and voucher.discountType == 'PERCENTAGE'}" class="condition-item">
+                                <i class="fa-solid fa-tag"></i>
+                                <span>Tối đa: <strong th:text="${#numbers.formatDecimal(voucher.maxDiscount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">50,000 ₫</strong></span>
+                            </div>
+                            <!-- Hiển thị số lượt còn lại cho user (nếu voucher cho phép dùng nhiều lần) -->
+                            <div th:if="${isAuthenticated and voucher.maxUsagePerUser != null and voucher.maxUsagePerUser > 1 and userVoucherMap != null and userVoucherMap.containsKey(voucher.id)}"
+                                 class="condition-item" style="color: #ff6b6b;">
+                                <i class="fa-solid fa-repeat"></i>
+                                <span th:with="userVoucher=${userVoucherMap.get(voucher.id)}">
 										<strong th:text="|Còn ${voucher.maxUsagePerUser - (userVoucher.usageCount != null ? userVoucher.usageCount : (userVoucher.isUsed != null and userVoucher.isUsed ? 1 : 0))} lượt sử dụng|">Còn 3 lượt sử dụng</strong>
 									</span>
-								</div>
-							</div>
-						</div>
+                            </div>
+                        </div>
+                    </div>
 
-						<div class="voucher-card-footer">
-							<button type="button" 
-									class="voucher-save-btn" 
-									th:data-voucher-id="${voucher.id}"
-									th:attr="data-voucher-id=${voucher.id}"
-									onclick="saveVoucher(this.getAttribute('data-voucher-id'))"
-									th:if="${isAuthenticated}">
-								<i class="fa-regular fa-bookmark"></i> Lưu
-							</button>
-							<a href="/cart/view" 
-							   class="voucher-use-btn voucher-style"
-							   th:data-voucher-code="${voucher.code}"
-							   onclick="useVoucher(this.getAttribute('data-voucher-code')); return false;">
-								<i class="fa-solid fa-shopping-cart"></i> Sử dụng ngay
-							</a>
-						</div>
-					</div>
-				</div>
-			</div>
+                    <div class="voucher-card-footer">
+                        <button type="button"
+                                class="voucher-save-btn"
+                                th:data-voucher-id="${voucher.id}"
+                                th:attr="data-voucher-id=${voucher.id}"
+                                onclick="saveVoucher(this.getAttribute('data-voucher-id'))"
+                                th:if="${isAuthenticated}">
+                            <i class="fa-regular fa-bookmark"></i> Lưu
+                        </button>
+                        <a href="/cart/view"
+                           class="voucher-use-btn voucher-style"
+                           th:data-voucher-code="${voucher.code}"
+                           onclick="useVoucher(this.getAttribute('data-voucher-code')); return false;">
+                            <i class="fa-solid fa-shopping-cart"></i> Sử dụng ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-			<!-- Tab Content: Saved Vouchers -->
-			<div id="tab-content-saved" class="voucher-tab-content" th:if="${isAuthenticated}">
-				<div th:if="${savedVouchers == null or savedVouchers.isEmpty()}" class="no-vouchers">
-					<i class="fa-solid fa-bookmark"></i>
-					<p>Bạn chưa lưu voucher nào</p>
-					<p class="no-vouchers-hint">Lưu voucher yêu thích để sử dụng sau nhé!</p>
-				</div>
+        <!-- Tab Content: Saved Vouchers -->
+        <div id="tab-content-saved" class="voucher-tab-content" th:if="${isAuthenticated}">
+            <div th:if="${savedVouchers == null or savedVouchers.isEmpty()}" class="no-vouchers">
+                <i class="fa-solid fa-bookmark"></i>
+                <p>Bạn chưa lưu voucher nào</p>
+                <p class="no-vouchers-hint">Lưu voucher yêu thích để sử dụng sau nhé!</p>
+            </div>
 
-				<div th:if="${savedVouchers != null and !savedVouchers.isEmpty()}" 
-					 class="voucher-catalog-grid" 
-					 id="voucher-grid-saved">
-					<div th:each="voucher : ${savedVouchers}" 
-						 class="voucher-catalog-card saved-voucher" 
-						 th:attr="data-voucher-id=${voucher.id}, data-voucher-code=${voucher.code}, data-voucher-type=${voucher.discountType}, data-voucher-name=${voucher.name}">
-						<div class="voucher-card-header voucher-style saved">
-							<div class="voucher-card-badge">
+            <div th:if="${savedVouchers != null and !savedVouchers.isEmpty()}"
+                 class="voucher-catalog-grid"
+                 id="voucher-grid-saved">
+                <div th:each="voucher : ${savedVouchers}"
+                     class="voucher-catalog-card saved-voucher"
+                     th:attr="data-voucher-id=${voucher.id}, data-voucher-code=${voucher.code}, data-voucher-type=${voucher.discountType}, data-voucher-name=${voucher.name}">
+                    <div class="voucher-card-header voucher-style saved">
+                        <div class="voucher-card-badge">
 								<span th:if="${voucher.discountType == 'PERCENTAGE'}" class="badge-percentage">
 									<span class="badge-value" th:text="${voucher.discountValue}">10</span>%
 								</span>
-								<span th:if="${voucher.discountType == 'FIXED_AMOUNT'}" class="badge-amount">
+                            <span th:if="${voucher.discountType == 'FIXED_AMOUNT'}" class="badge-amount">
 									<span class="badge-currency">₫</span>
 									<span class="badge-value" th:text="${#numbers.formatDecimal(voucher.discountValue, 0, 'COMMA', 0, 'POINT')}">50,000</span>
 								</span>
-							</div>
-							<div class="voucher-card-code">
-								<span class="code-label">Mã:</span>
-								<span class="code-value" th:text="${voucher.code}">VOUCHER1</span>
-							</div>
-							<div class="voucher-saved-badge">
-								<i class="fa-solid fa-check-circle"></i> Đã lưu
-							</div>
-						</div>
+                        </div>
+                        <div class="voucher-card-code">
+                            <span th:if="${voucher.vipOnly}" style="background:#fbbf24;color:#0f172a;font-weight:800;font-size:0.7rem;padding:2px 8px;border-radius:8px;margin-right:6px;">VIP</span>
+                            <span class="code-label">Mã:</span>
+                            <span class="code-value" th:text="${voucher.code}">VOUCHER1</span>
+                        </div>
+                        <div class="voucher-saved-badge">
+                            <i class="fa-solid fa-check-circle"></i> Đã lưu
+                        </div>
+                    </div>
 
-						<div class="voucher-card-body">
-							<h3 class="voucher-card-name" th:text="${voucher.name != null ? voucher.name : 'Không có tên'}">
-								Tên voucher
-							</h3>
+                    <div class="voucher-card-body">
+                        <h3 class="voucher-card-name" th:text="${voucher.name != null ? voucher.name : 'Không có tên'}">
+                            Tên voucher
+                        </h3>
 
-							<div class="voucher-card-conditions">
-								<div th:if="${voucher.minPurchase != null}" class="condition-item">
-									<i class="fa-solid fa-shopping-cart"></i>
-									<span>Đơn tối thiểu: <strong th:text="${#numbers.formatDecimal(voucher.minPurchase, 0, 'COMMA', 0, 'POINT')} + ' ₫'">100,000 ₫</strong></span>
-								</div>
-								<div class="condition-item">
-									<i class="fa-solid fa-calendar"></i>
-									<span>HSD: <strong th:text="${#dates.format(voucher.endDate, 'dd/MM/yyyy')}">31/12/2025</strong></span>
-								</div>
-								<!-- Hiển thị số lượt còn lại cho user (nếu voucher cho phép dùng nhiều lần) -->
-								<div th:if="${isAuthenticated and voucher.maxUsagePerUser != null and voucher.maxUsagePerUser > 1 and userVoucherMap != null and userVoucherMap.containsKey(voucher.id)}" 
-									 class="condition-item" style="color: #ff6b6b;">
-									<i class="fa-solid fa-repeat"></i>
-									<span th:with="userVoucher=${userVoucherMap.get(voucher.id)}">
+                        <div class="voucher-card-conditions">
+                            <div th:if="${voucher.minPurchase != null}" class="condition-item">
+                                <i class="fa-solid fa-shopping-cart"></i>
+                                <span>Đơn tối thiểu: <strong th:text="${#numbers.formatDecimal(voucher.minPurchase, 0, 'COMMA', 0, 'POINT')} + ' ₫'">100,000 ₫</strong></span>
+                            </div>
+                            <div class="condition-item">
+                                <i class="fa-solid fa-calendar"></i>
+                                <span>HSD: <strong th:text="${#dates.format(voucher.endDate, 'dd/MM/yyyy')}">31/12/2025</strong></span>
+                            </div>
+                            <!-- Hiển thị số lượt còn lại cho user (nếu voucher cho phép dùng nhiều lần) -->
+                            <div th:if="${isAuthenticated and voucher.maxUsagePerUser != null and voucher.maxUsagePerUser > 1 and userVoucherMap != null and userVoucherMap.containsKey(voucher.id)}"
+                                 class="condition-item" style="color: #ff6b6b;">
+                                <i class="fa-solid fa-repeat"></i>
+                                <span th:with="userVoucher=${userVoucherMap.get(voucher.id)}">
 										<strong th:text="|Còn ${voucher.maxUsagePerUser - (userVoucher.usageCount != null ? userVoucher.usageCount : (userVoucher.isUsed != null and userVoucher.isUsed ? 1 : 0))} lượt sử dụng|">Còn 3 lượt sử dụng</strong>
 									</span>
-								</div>
-							</div>
-						</div>
+                            </div>
+                        </div>
+                    </div>
 
-						<div class="voucher-card-footer">
-							<a href="/cart/view" class="voucher-use-btn voucher-style" style="flex: 1;">
-								<i class="fa-solid fa-shopping-cart"></i> Sử dụng ngay
-							</a>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
+                    <div class="voucher-card-footer">
+                        <a href="/cart/view" class="voucher-use-btn voucher-style" style="flex: 1;">
+                            <i class="fa-solid fa-shopping-cart"></i> Sử dụng ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-	<!-- Toast Notification Container -->
-	<div id="toast-container" class="toast-container"></div>
+<!-- Toast Notification Container -->
+<div id="toast-container" class="toast-container"></div>
 
-	<script>
-		let currentTab = 'all';
+<script>
+    let currentTab = 'all';
 
-		// Initialize
-		document.addEventListener('DOMContentLoaded', function() {
-			initializeToastContainer();
-		});
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeToastContainer();
+    });
 
-		// Hàm sử dụng voucher - chuyển đến giỏ hàng với mã voucher đã điền sẵn
-		function useVoucher(voucherCode) {
-			if (!voucherCode) {
-				window.location.href = '/cart/view';
-				return;
-			}
-			
-			// Lưu mã voucher vào sessionStorage để tự động điền vào trang giỏ hàng
-			sessionStorage.setItem('pendingVoucherCode', voucherCode);
-			
-			// Chuyển đến giỏ hàng
-			window.location.href = '/cart/view';
-		}
+    // Hàm sử dụng voucher - chuyển đến giỏ hàng với mã voucher đã điền sẵn
+    function useVoucher(voucherCode) {
+        if (!voucherCode) {
+            window.location.href = '/cart/view';
+            return;
+        }
 
-		function initializeToastContainer() {
-			let toastContainer = document.getElementById('toast-container');
-			if (!toastContainer) {
-				toastContainer = document.createElement('div');
-				toastContainer.id = 'toast-container';
-				toastContainer.className = 'toast-container';
-				const body = document.querySelector('body') || document.body;
-				body.appendChild(toastContainer);
-				
-				toastContainer.style.cssText = `
-					position: fixed !important;
-					top: 80px !important;
-					right: 20px !important;
-					left: auto !important;
-					bottom: auto !important;
-					z-index: 99999 !important;
-					display: flex !important;
-					flex-direction: column !important;
-					gap: 10px !important;
-					width: auto !important;
-					max-width: 500px !important;
-					min-width: 300px !important;
-					margin: 0 !important;
-					padding: 0 !important;
-					pointer-events: none !important;
-					transform: none !important;
-					overflow: visible !important;
-				`;
-			}
-		}
+        // Lưu mã voucher vào sessionStorage để tự động điền vào trang giỏ hàng
+        sessionStorage.setItem('pendingVoucherCode', voucherCode);
 
-		function showToast(message, type = 'info', duration = 3000) {
-			let toastContainer = document.getElementById('toast-container');
-			if (!toastContainer) {
-				initializeToastContainer();
-				toastContainer = document.getElementById('toast-container');
-			}
-			
-			if (!toastContainer) return;
+        // Chuyển đến giỏ hàng
+        window.location.href = '/cart/view';
+    }
 
-			const toast = document.createElement('div');
-			toast.className = `toast ${type}`;
-			
-			const icons = {
-				success: 'fa-check-circle',
-				error: 'fa-exclamation-circle',
-				warning: 'fa-exclamation-triangle',
-				info: 'fa-info-circle'
-			};
-			
-			const icon = icons[type] || icons.info;
-			
-			toast.innerHTML = `
-				<i class="fa-solid ${icon} toast-icon"></i>
-				<div class="toast-content">${message}</div>
-				<button class="toast-close" onclick="this.parentElement.remove()">
-					<i class="fa-solid fa-times"></i>
-				</button>
-			`;
-			
-			toastContainer.appendChild(toast);
-			
-			setTimeout(() => {
-				toast.classList.add('hiding');
-				setTimeout(() => {
-					if (toast.parentElement) {
-						toast.remove();
-					}
-				}, 300);
-			}, duration);
-			
-			return toast;
-		}
+    function initializeToastContainer() {
+        let toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toast-container';
+            toastContainer.className = 'toast-container';
+            const body = document.querySelector('body') || document.body;
+            body.appendChild(toastContainer);
 
-		// Switch tabs
-		function switchTab(tab) {
-			currentTab = tab;
-			
-			// Update tab buttons
-			document.querySelectorAll('.voucher-tab').forEach(btn => btn.classList.remove('active'));
-			const tabBtn = document.getElementById('tab-' + tab);
-			if (tabBtn) {
-				tabBtn.classList.add('active');
-			}
-			
-			// Update tab content
-			document.querySelectorAll('.voucher-tab-content').forEach(content => content.classList.remove('active'));
-			const tabContent = document.getElementById('tab-content-' + tab);
-			if (tabContent) {
-				tabContent.classList.add('active');
-			}
-			
-			// If switching to saved tab, refresh the list
-			if (tab === 'saved') {
-				loadSavedVouchers();
-			}
-			
-			// Refresh filter
-			filterVouchers();
-		}
+            toastContainer.style.cssText = `
+                position: fixed !important;
+                top: 80px !important;
+                right: 20px !important;
+                left: auto !important;
+                bottom: auto !important;
+                z-index: 99999 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+                width: auto !important;
+                max-width: 500px !important;
+                min-width: 300px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                pointer-events: none !important;
+                transform: none !important;
+                overflow: visible !important;
+            `;
+        }
+    }
 
-		// Load saved vouchers from API
-		async function loadSavedVouchers() {
-			const savedTabContent = document.getElementById('tab-content-saved');
-			if (!savedTabContent) return;
+    function showToast(message, type = 'info', duration = 3000) {
+        let toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            initializeToastContainer();
+            toastContainer = document.getElementById('toast-container');
+        }
 
-			try {
-				const response = await fetch('/api/vouchers/my-vouchers');
-				if (!response.ok) {
-					if (response.status === 401) {
-						// Not authenticated
-						return;
-					}
-					throw new Error('Failed to load saved vouchers');
-				}
+        if (!toastContainer) return;
 
-				const vouchers = await response.json();
-				
-				// Get or create grid
-				let savedGrid = document.getElementById('voucher-grid-saved');
-				if (!savedGrid) {
-					// Create grid if it doesn't exist
-					savedGrid = document.createElement('div');
-					savedGrid.id = 'voucher-grid-saved';
-					savedGrid.className = 'voucher-catalog-grid';
-					savedTabContent.appendChild(savedGrid);
-				}
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
 
-				// Hide empty state
-				const noVouchersDiv = savedTabContent.querySelector('.no-vouchers');
-				if (noVouchersDiv) {
-					noVouchersDiv.style.display = vouchers.length > 0 ? 'none' : 'block';
-				}
+        const icons = {
+            success: 'fa-check-circle',
+            error: 'fa-exclamation-circle',
+            warning: 'fa-exclamation-triangle',
+            info: 'fa-info-circle'
+        };
 
-				// Clear existing cards (we'll rebuild from API)
-				savedGrid.innerHTML = '';
+        const icon = icons[type] || icons.info;
 
-				// Add all vouchers from API
-				if (vouchers && vouchers.length > 0) {
-					vouchers.forEach(voucher => {
-						addVoucherToSavedTab(voucher);
-					});
-					
-					// Apply filter after all vouchers are added
-					setTimeout(() => {
-						filterVouchers();
-					}, 100);
-				}
+        toast.innerHTML = `
+            <i class="fa-solid ${icon} toast-icon"></i>
+            <div class="toast-content">${message}</div>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        `;
 
-				// Update count
-				updateCount('saved');
+        toastContainer.appendChild(toast);
 
-			} catch (error) {
-				console.error('Error loading saved vouchers:', error);
-				// Show error state
-				const savedTabContent = document.getElementById('tab-content-saved');
-				if (savedTabContent) {
-					const noVouchersDiv = savedTabContent.querySelector('.no-vouchers');
-					if (noVouchersDiv) {
-						noVouchersDiv.style.display = 'block';
-						noVouchersDiv.innerHTML = `
-							<i class="fa-solid fa-exclamation-circle"></i>
-							<p>Lỗi khi tải danh sách voucher. Vui lòng thử lại sau.</p>
-						`;
-					}
-				}
-			}
-		}
+        setTimeout(() => {
+            toast.classList.add('hiding');
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 300);
+        }, duration);
 
-		// Filter vouchers
-		function filterVouchers() {
-			const searchText = document.getElementById('voucher-search-input').value.toLowerCase();
-			const typeFilter = document.getElementById('voucher-type-filter').value;
-			const gridId = currentTab === 'all' ? 'voucher-grid-all' : 'voucher-grid-saved';
-			const grid = document.getElementById(gridId);
-			
-			if (!grid) return;
-			
-			const cards = grid.querySelectorAll('.voucher-catalog-card');
-			let visibleCount = 0;
-			
-			cards.forEach(card => {
-				const code = card.getAttribute('data-voucher-code') || '';
-				const name = card.getAttribute('data-voucher-name') || '';
-				const type = card.getAttribute('data-voucher-type') || '';
-				
-				const matchesSearch = code.toLowerCase().includes(searchText) || 
-									 name.toLowerCase().includes(searchText);
-				const matchesType = typeFilter === 'all' || type === typeFilter;
-				
-				if (matchesSearch && matchesType) {
-					card.style.display = 'flex';
-					visibleCount++;
-				} else {
-					card.style.display = 'none';
-				}
-			});
-			
-			// Update count
-			const countElement = document.getElementById('count-' + currentTab);
-			if (countElement) {
-				countElement.textContent = visibleCount;
-			}
-		}
+        return toast;
+    }
 
+    // Switch tabs
+    function switchTab(tab) {
+        currentTab = tab;
 
-		// Save voucher
-		async function saveVoucher(voucherId) {
-			try {
-				const response = await fetch(`/api/vouchers/${voucherId}/save`, {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json'
-					}
-				});
-				
-				const result = await response.json();
-				
-				if (response.ok && result.success) {
-					showToast('Đã lưu voucher vào "Voucher của tôi"', 'success', 3000);
-					
-					// Get voucher details and add to saved tab
-					const voucherResponse = await fetch(`/api/vouchers/${voucherId}`);
-					if (voucherResponse.ok) {
-						const voucher = await voucherResponse.json();
-						
-						if (voucher && voucher.id) {
-							// Add to saved tab
-							addVoucherToSavedTab(voucher);
-						}
-					}
-					
-					// Ẩn khỏi tab "Tất cả" (khi đã lưu, voucher sẽ biến mất khỏi tab "Tất cả")
-					const cardInAllTab = document.querySelector(`#voucher-grid-all [data-voucher-id="${voucherId}"]`);
-					if (cardInAllTab) {
-						cardInAllTab.style.display = 'none';
-						updateCount('all');
-					}
-					
-					// Update count
-					updateSavedCount();
-					
-				} else {
-					showToast(result.message || 'Không thể lưu voucher', 'error', 5000);
-				}
-			} catch (error) {
-				console.error('Error saving voucher:', error);
-				showToast('Lỗi kết nối. Vui lòng thử lại sau.', 'error', 5000);
-			}
-		}
+        // Update tab buttons
+        document.querySelectorAll('.voucher-tab').forEach(btn => btn.classList.remove('active'));
+        const tabBtn = document.getElementById('tab-' + tab);
+        if (tabBtn) {
+            tabBtn.classList.add('active');
+        }
+
+        // Update tab content
+        document.querySelectorAll('.voucher-tab-content').forEach(content => content.classList.remove('active'));
+        const tabContent = document.getElementById('tab-content-' + tab);
+        if (tabContent) {
+            tabContent.classList.add('active');
+        }
+
+        // If switching to saved tab, refresh the list
+        if (tab === 'saved') {
+            loadSavedVouchers();
+        }
+
+        // Refresh filter
+        filterVouchers();
+    }
+
+    // Load saved vouchers from API
+    async function loadSavedVouchers() {
+        const savedTabContent = document.getElementById('tab-content-saved');
+        if (!savedTabContent) return;
+
+        try {
+            const response = await fetch('/api/vouchers/my-vouchers');
+            if (!response.ok) {
+                if (response.status === 401) {
+                    // Not authenticated
+                    return;
+                }
+                throw new Error('Failed to load saved vouchers');
+            }
+
+            const vouchers = await response.json();
+
+            // Get or create grid
+            let savedGrid = document.getElementById('voucher-grid-saved');
+            if (!savedGrid) {
+                // Create grid if it doesn't exist
+                savedGrid = document.createElement('div');
+                savedGrid.id = 'voucher-grid-saved';
+                savedGrid.className = 'voucher-catalog-grid';
+                savedTabContent.appendChild(savedGrid);
+            }
+
+            // Hide empty state
+            const noVouchersDiv = savedTabContent.querySelector('.no-vouchers');
+            if (noVouchersDiv) {
+                noVouchersDiv.style.display = vouchers.length > 0 ? 'none' : 'block';
+            }
+
+            // Clear existing cards (we'll rebuild from API)
+            savedGrid.innerHTML = '';
+
+            // Add all vouchers from API
+            if (vouchers && vouchers.length > 0) {
+                vouchers.forEach(voucher => {
+                    addVoucherToSavedTab(voucher);
+                });
+
+                // Apply filter after all vouchers are added
+                setTimeout(() => {
+                    filterVouchers();
+                }, 100);
+            }
+
+            // Update count
+            updateCount('saved');
+
+        } catch (error) {
+            console.error('Error loading saved vouchers:', error);
+            // Show error state
+            const savedTabContent = document.getElementById('tab-content-saved');
+            if (savedTabContent) {
+                const noVouchersDiv = savedTabContent.querySelector('.no-vouchers');
+                if (noVouchersDiv) {
+                    noVouchersDiv.style.display = 'block';
+                    noVouchersDiv.innerHTML = `
+                        <i class="fa-solid fa-exclamation-circle"></i>
+                        <p>Lỗi khi tải danh sách voucher. Vui lòng thử lại sau.</p>
+                    `;
+                }
+            }
+        }
+    }
+
+    // Filter vouchers
+    function filterVouchers() {
+        const searchText = document.getElementById('voucher-search-input').value.toLowerCase();
+        const typeFilter = document.getElementById('voucher-type-filter').value;
+        const gridId = currentTab === 'all' ? 'voucher-grid-all' : 'voucher-grid-saved';
+        const grid = document.getElementById(gridId);
+
+        if (!grid) return;
+
+        const cards = grid.querySelectorAll('.voucher-catalog-card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const code = card.getAttribute('data-voucher-code') || '';
+            const name = card.getAttribute('data-voucher-name') || '';
+            const type = card.getAttribute('data-voucher-type') || '';
+
+            const matchesSearch = code.toLowerCase().includes(searchText) ||
+                                 name.toLowerCase().includes(searchText);
+            const matchesType = typeFilter === 'all' || type === typeFilter;
+
+            if (matchesSearch && matchesType) {
+                card.style.display = 'flex';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Update count
+        const countElement = document.getElementById('count-' + currentTab);
+        if (countElement) {
+            countElement.textContent = visibleCount;
+        }
+    }
 
 
-		// Update count
-		function updateCount(tab) {
-			const gridId = tab === 'all' ? 'voucher-grid-all' : 'voucher-grid-saved';
-			const grid = document.getElementById(gridId);
-			if (grid) {
-				const visibleCards = Array.from(grid.querySelectorAll('.voucher-catalog-card'))
-					.filter(card => card.style.display !== 'none');
-				const countElement = document.getElementById('count-' + tab);
-				if (countElement) {
-					countElement.textContent = visibleCards.length;
-				}
-			}
-		}
+    // Save voucher
+    async function saveVoucher(voucherId) {
+        try {
+            const response = await fetch(`/api/vouchers/${voucherId}/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
 
-		function updateSavedCount() {
-			fetch('/api/vouchers/my-vouchers')
-				.then(res => res.json())
-				.then(vouchers => {
-					const countElement = document.getElementById('count-saved');
-					if (countElement) {
-						countElement.textContent = vouchers.length || 0;
-					}
-				})
-				.catch(err => console.error('Error updating saved count:', err));
-		}
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                showToast('Đã lưu voucher vào "Voucher của tôi"', 'success', 3000);
+
+                // Get voucher details and add to saved tab
+                const voucherResponse = await fetch(`/api/vouchers/${voucherId}`);
+                if (voucherResponse.ok) {
+                    const voucher = await voucherResponse.json();
+
+                    if (voucher && voucher.id) {
+                        // Add to saved tab
+                        addVoucherToSavedTab(voucher);
+                    }
+                }
+
+                // Ẩn khỏi tab "Tất cả" (khi đã lưu, voucher sẽ biến mất khỏi tab "Tất cả")
+                const cardInAllTab = document.querySelector(`#voucher-grid-all [data-voucher-id="${voucherId}"]`);
+                if (cardInAllTab) {
+                    cardInAllTab.style.display = 'none';
+                    updateCount('all');
+                }
+
+                // Update count
+                updateSavedCount();
+
+            } else {
+                showToast(result.message || 'Không thể lưu voucher', 'error', 5000);
+            }
+        } catch (error) {
+            console.error('Error saving voucher:', error);
+            showToast('Lỗi kết nối. Vui lòng thử lại sau.', 'error', 5000);
+        }
+    }
 
 
-		// Add voucher to saved tab
-		function addVoucherToSavedTab(voucher) {
-			const savedTabContent = document.getElementById('tab-content-saved');
-			if (!savedTabContent) return;
+    // Update count
+    function updateCount(tab) {
+        const gridId = tab === 'all' ? 'voucher-grid-all' : 'voucher-grid-saved';
+        const grid = document.getElementById(gridId);
+        if (grid) {
+            const visibleCards = Array.from(grid.querySelectorAll('.voucher-catalog-card'))
+                .filter(card => card.style.display !== 'none');
+            const countElement = document.getElementById('count-' + tab);
+            if (countElement) {
+                countElement.textContent = visibleCards.length;
+            }
+        }
+    }
 
-			// Get or create grid
-			let savedGrid = document.getElementById('voucher-grid-saved');
-			if (!savedGrid) {
-				// Create grid if it doesn't exist
-				savedGrid = document.createElement('div');
-				savedGrid.id = 'voucher-grid-saved';
-				savedGrid.className = 'voucher-catalog-grid';
-				savedTabContent.appendChild(savedGrid);
-			}
+    function updateSavedCount() {
+        fetch('/api/vouchers/my-vouchers')
+            .then(res => res.json())
+            .then(vouchers => {
+                const countElement = document.getElementById('count-saved');
+                if (countElement) {
+                    countElement.textContent = vouchers.length || 0;
+                }
+            })
+            .catch(err => console.error('Error updating saved count:', err));
+    }
 
-			// Hide empty state if exists
-			const noVouchersDiv = savedTabContent.querySelector('.no-vouchers');
-			if (noVouchersDiv) {
-				noVouchersDiv.style.display = 'none';
-			}
 
-			// Check if voucher already exists in saved tab
-			const existingCard = savedGrid.querySelector(`[data-voucher-id="${voucher.id}"]`);
-			if (existingCard) {
-				return; // Already exists
-			}
+    // Add voucher to saved tab
+    function addVoucherToSavedTab(voucher) {
+        const savedTabContent = document.getElementById('tab-content-saved');
+        if (!savedTabContent) return;
 
-			// Create voucher card HTML
-			const card = document.createElement('div');
-			card.className = 'voucher-catalog-card saved-voucher';
-			card.setAttribute('data-voucher-id', voucher.id);
-			card.setAttribute('data-voucher-code', voucher.code || '');
-			card.setAttribute('data-voucher-type', voucher.discountType || '');
-			card.setAttribute('data-voucher-name', voucher.name || '');
+        // Get or create grid
+        let savedGrid = document.getElementById('voucher-grid-saved');
+        if (!savedGrid) {
+            // Create grid if it doesn't exist
+            savedGrid = document.createElement('div');
+            savedGrid.id = 'voucher-grid-saved';
+            savedGrid.className = 'voucher-catalog-grid';
+            savedTabContent.appendChild(savedGrid);
+        }
 
-			// Format discount value
-			let discountHtml = '';
-			if (voucher.discountType === 'PERCENTAGE') {
-				discountHtml = `<span class="badge-percentage">
-					<span class="badge-value">${voucher.discountValue}</span>%
-				</span>`;
-			} else if (voucher.discountType === 'FIXED_AMOUNT') {
-				const amount = new Intl.NumberFormat('vi-VN').format(Math.round(voucher.discountValue));
-				discountHtml = `<span class="badge-amount">
-					<span class="badge-currency">₫</span>
-					<span class="badge-value">${amount}</span>
-				</span>`;
-			}
+        // Hide empty state if exists
+        const noVouchersDiv = savedTabContent.querySelector('.no-vouchers');
+        if (noVouchersDiv) {
+            noVouchersDiv.style.display = 'none';
+        }
 
-			// Format min purchase
-			let minPurchaseHtml = '';
-			if (voucher.minPurchase) {
-				const minPurchase = new Intl.NumberFormat('vi-VN').format(Math.round(voucher.minPurchase));
-				minPurchaseHtml = `<div class="condition-item">
-					<i class="fa-solid fa-shopping-cart"></i>
-					<span>Đơn tối thiểu: <strong>${minPurchase} ₫</strong></span>
-				</div>`;
-			}
+        // Check if voucher already exists in saved tab
+        const existingCard = savedGrid.querySelector(`[data-voucher-id="${voucher.id}"]`);
+        if (existingCard) {
+            return; // Already exists
+        }
 
-			// Format end date
-			const endDate = new Date(voucher.endDate);
-			const endDateStr = endDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        // Create voucher card HTML
+        const card = document.createElement('div');
+        card.className = 'voucher-catalog-card saved-voucher';
+        card.setAttribute('data-voucher-id', voucher.id);
+        card.setAttribute('data-voucher-code', voucher.code || '');
+        card.setAttribute('data-voucher-type', voucher.discountType || '');
+        card.setAttribute('data-voucher-name', voucher.name || '');
 
-			// Format usage limit - Không hiển thị cho khách hàng
-			// Không hiển thị số lượt còn lại, chỉ thông báo khi hết lượt
-			let usageLimitHtml = '';
+        // Format discount value
+        let discountHtml = '';
+        if (voucher.discountType === 'PERCENTAGE') {
+            discountHtml = `<span class="badge-percentage">
+                <span class="badge-value">${voucher.discountValue}</span>%
+            </span>`;
+        } else if (voucher.discountType === 'FIXED_AMOUNT') {
+            const amount = new Intl.NumberFormat('vi-VN').format(Math.round(voucher.discountValue));
+            discountHtml = `<span class="badge-amount">
+                <span class="badge-currency">₫</span>
+                <span class="badge-value">${amount}</span>
+            </span>`;
+        }
 
-			// Format max discount
-			let maxDiscountHtml = '';
-			if (voucher.maxDiscount && voucher.discountType === 'PERCENTAGE') {
-				const maxDiscount = new Intl.NumberFormat('vi-VN').format(Math.round(voucher.maxDiscount));
-				maxDiscountHtml = `<div class="condition-item">
-					<i class="fa-solid fa-tag"></i>
-					<span>Tối đa: <strong>${maxDiscount} ₫</strong></span>
-				</div>`;
-			}
+        // Format min purchase
+        let minPurchaseHtml = '';
+        if (voucher.minPurchase) {
+            const minPurchase = new Intl.NumberFormat('vi-VN').format(Math.round(voucher.minPurchase));
+            minPurchaseHtml = `<div class="condition-item">
+                <i class="fa-solid fa-shopping-cart"></i>
+                <span>Đơn tối thiểu: <strong>${minPurchase} ₫</strong></span>
+            </div>`;
+        }
 
-			card.innerHTML = `
-				<div class="voucher-card-header voucher-style saved">
-					<div class="voucher-card-badge">
-						${discountHtml}
-					</div>
-					<div class="voucher-card-code">
-						<span class="code-label">Mã:</span>
-						<span class="code-value">${voucher.code || ''}</span>
-					</div>
-					<div class="voucher-saved-badge">
-						<i class="fa-solid fa-check-circle"></i> Đã lưu
-					</div>
-				</div>
+        // Format end date
+        const endDate = new Date(voucher.endDate);
+        const endDateStr = endDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-				<div class="voucher-card-body">
-					<h3 class="voucher-card-name">${voucher.name || 'Không có tên'}</h3>
+        // Format usage limit - Không hiển thị cho khách hàng
+        // Không hiển thị số lượt còn lại, chỉ thông báo khi hết lượt
+        let usageLimitHtml = '';
 
-					<div class="voucher-card-conditions">
-						${minPurchaseHtml}
-						<div class="condition-item">
-							<i class="fa-solid fa-calendar"></i>
-							<span>HSD: <strong>${endDateStr}</strong></span>
-						</div>
-						${usageLimitHtml}
-						${maxDiscountHtml}
-					</div>
-				</div>
+        // Format max discount
+        let maxDiscountHtml = '';
+        if (voucher.maxDiscount && voucher.discountType === 'PERCENTAGE') {
+            const maxDiscount = new Intl.NumberFormat('vi-VN').format(Math.round(voucher.maxDiscount));
+            maxDiscountHtml = `<div class="condition-item">
+                <i class="fa-solid fa-tag"></i>
+                <span>Tối đa: <strong>${maxDiscount} ₫</strong></span>
+            </div>`;
+        }
 
-				<div class="voucher-card-footer">
-					<a href="/cart/view" 
-					   class="voucher-use-btn voucher-style" 
-					   style="flex: 1;"
-					   onclick="useVoucher('${voucher.code || ''}'); return false;"
-					   data-voucher-code="${voucher.code || ''}">
-						<i class="fa-solid fa-shopping-cart"></i> Sử dụng ngay
-					</a>
-				</div>
-			`;
+        card.innerHTML = `
+            <div class="voucher-card-header voucher-style saved">
+                <div class="voucher-card-badge">
+                    ${discountHtml}
+                </div>
+                <div class="voucher-card-code">
+                    <span class="code-label">Mã:</span>
+                    <span class="code-value">${voucher.code || ''}</span>
+                </div>
+                <div class="voucher-saved-badge">
+                    <i class="fa-solid fa-check-circle"></i> Đã lưu
+                </div>
+            </div>
 
-			savedGrid.appendChild(card);
-			
-			// Apply filter if active (only when adding single voucher, not when loading all)
-			if (currentTab === 'saved') {
-				// Filter will be applied after all vouchers are added
-			}
-		}
-	</script>
+            <div class="voucher-card-body">
+                <h3 class="voucher-card-name">${voucher.name || 'Không có tên'}</h3>
+
+                <div class="voucher-card-conditions">
+                    ${minPurchaseHtml}
+                    <div class="condition-item">
+                        <i class="fa-solid fa-calendar"></i>
+                        <span>HSD: <strong>${endDateStr}</strong></span>
+                    </div>
+                    ${usageLimitHtml}
+                    ${maxDiscountHtml}
+                </div>
+            </div>
+
+            <div class="voucher-card-footer">
+                <a href="/cart/view"
+                   class="voucher-use-btn voucher-style"
+                   style="flex: 1;"
+                   onclick="useVoucher('${voucher.code || ''}'); return false;"
+                   data-voucher-code="${voucher.code || ''}">
+                    <i class="fa-solid fa-shopping-cart"></i> Sử dụng ngay
+                </a>
+            </div>
+        `;
+
+        savedGrid.appendChild(card);
+
+        // Apply filter if active (only when adding single voucher, not when loading all)
+        if (currentTab === 'saved') {
+            // Filter will be applied after all vouchers are added
+        }
+    }
+</script>
 </body>
 </html>

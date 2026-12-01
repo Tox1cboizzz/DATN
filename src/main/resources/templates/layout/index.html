@@ -743,20 +743,46 @@
         </div>
     </div>
 
-    <!-- NEWSLETTER -->
-    <div class="VIP-newsletter">
-        <h2 style="font-size: 2.5rem; font-weight: 900; color: white; margin-bottom: 20px;">Đăng Ký Khách Hàng VIP</h2>
-        <p style="color: #94a3b8; font-size: 1.2rem; max-width: 600px; margin: 0 auto 40px;">Nhận quyền lợi truy cập
-            sớm vào các bộ sưu tập giới hạn và hàng loạt ưu đãi khủng.</p>
-        <div class="d-flex justify-content-center">
-            <div class="d-flex"
-                 style="background: rgba(255,255,255,0.1); padding: 8px; border-radius: 50px; width: 100%; max-width: 500px; border: 1px solid rgba(255,255,255,0.2);">
-                <input type="email"
-                       style="flex:1; background: transparent; border: none; outline: none; padding: 15px 25px; color: white; font-size: 1.05rem;"
-                       placeholder="Nhập địa chỉ email của bạn...">
-                <button
-                        style="background: #00d284; color: white; border: none; padding: 0 35px; border-radius: 40px; font-weight: 800; text-transform: uppercase;">Gửi</button>
+    <!-- ĐĂNG KÝ KHÁCH HÀNG VIP -->
+    <div class="VIP-newsletter" id="vip-box">
+        <h2 style="font-size: 2.5rem; font-weight: 900; color: white; margin-bottom: 20px;">
+            <i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Khách Hàng VIP
+        </h2>
+
+        <!-- Đã là VIP -->
+        <div th:if="${vipActive}">
+            <p style="color: #94a3b8; font-size: 1.2rem; max-width: 600px; margin: 0 auto 30px;">
+                Bạn đang là khách hàng VIP. Hãy xem các voucher riêng dành cho bạn và nhớ kiểm tra email để không bỏ lỡ
+                chương trình giảm giá.</p>
+            <a th:href="@{/vouchers}" style="display:inline-block;background:#00d284;color:#fff;padding:16px 40px;border-radius:50px;font-weight:800;text-decoration:none;">
+                Xem voucher VIP <i class="fa-solid fa-arrow-right-long"></i></a>
+        </div>
+
+        <!-- Chưa đăng nhập -->
+        <div th:if="${!vipLoggedIn}">
+            <p style="color: #94a3b8; font-size: 1.2rem; max-width: 600px; margin: 0 auto 30px;">
+                Đăng ký VIP để nhận email về các chương trình giảm giá, voucher riêng chỉ dành cho khách VIP.</p>
+            <a th:href="@{/login/form}" style="display:inline-block;background:#00d284;color:#fff;padding:16px 40px;border-radius:50px;font-weight:800;text-decoration:none;">
+                Đăng nhập để đăng ký VIP <i class="fa-solid fa-arrow-right-long"></i></a>
+        </div>
+
+        <!-- Đã đăng nhập, chưa là VIP -->
+        <div th:if="${vipLoggedIn and !vipActive}">
+            <p style="color: #94a3b8; font-size: 1.2rem; max-width: 600px; margin: 0 auto 30px;">
+                Nhận email về các chương trình giảm giá và voucher riêng chỉ dành cho khách hàng VIP.</p>
+            <div class="d-flex justify-content-center">
+                <div class="d-flex"
+                     style="background: rgba(255,255,255,0.1); padding: 8px; border-radius: 50px; width: 100%; max-width: 500px; border: 1px solid rgba(255,255,255,0.2);">
+                    <input type="email" id="vip-email" th:value="${vipEmail}"
+                           th:readonly="${vipEmail != null and !#strings.isEmpty(vipEmail)}"
+                           style="flex:1; background: transparent; border: none; outline: none; padding: 15px 25px; color: white; font-size: 1.05rem;"
+                           placeholder="Nhập địa chỉ email của bạn...">
+                    <button type="button" id="vip-btn" onclick="registerVip()"
+                            style="background: #00d284; color: white; border: none; padding: 0 35px; border-radius: 40px; font-weight: 800; text-transform: uppercase;">Đăng
+                        ký</button>
+                </div>
             </div>
+            <p id="vip-msg" style="margin-top: 18px; min-height: 24px; font-weight: 600;"></p>
         </div>
     </div>
 </div>
@@ -789,6 +815,35 @@
               style="color: #00d284; font-size: 2rem; margin-left: 10px;">send</span>
     </div>
 </div>
+
+<script>
+    async function registerVip() {
+       const btn = document.getElementById('vip-btn');
+       const msg = document.getElementById('vip-msg');
+       const email = document.getElementById('vip-email').value.trim();
+       btn.disabled = true;
+       msg.style.color = '#94a3b8';
+       msg.textContent = 'Đang xử lý...';
+       try {
+          const res = await fetch('/vip/register', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+             body: new URLSearchParams({ email: email })
+          });
+          const data = await res.json();
+          msg.style.color = data.success ? '#00d284' : '#f87171';
+          msg.textContent = data.message;
+          if (data.success) {
+             setTimeout(() => location.reload(), 2500);
+             return;
+          }
+       } catch (e) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'Có lỗi xảy ra, vui lòng thử lại.';
+       }
+       btn.disabled = false;
+    }
+</script>
 
 <!-- Scripts for Chatbot inherited -->
 <script>

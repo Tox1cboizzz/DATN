@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.app.dao.AccountDAO;
 import com.app.dao.FeedbackDAO;
+import com.app.entity.Account;
 import com.app.dto.BestSellerDTO;
 import com.app.dto.TopRatedDTO;
 import com.app.entity.Category;
@@ -39,6 +41,9 @@ public class HomeController {
     private FeedbackDAO feedbackDAO;
 
     @Autowired
+    private AccountDAO accountDAO;
+
+    @Autowired
     private ProductService productService;
 
     @Autowired
@@ -64,6 +69,15 @@ public class HomeController {
 
         Map<Integer, Long> reviewCountMap = feedbackDAO.countReviewsByProduct().stream()
                 .collect(Collectors.toMap(row -> (Integer) row[0], row -> (Long) row[1]));
+
+        // Trạng thái VIP cho khối "Đăng ký khách hàng VIP"
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String currentUser = auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")
+                ? auth.getName() : null;
+        Account currentAccount = currentUser != null ? accountDAO.findByUsername(currentUser) : null;
+        model.addAttribute("vipLoggedIn", currentAccount != null);
+        model.addAttribute("vipActive", currentAccount != null && Boolean.TRUE.equals(currentAccount.getVip()));
+        model.addAttribute("vipEmail", currentAccount != null ? currentAccount.getEmail() : null);
 
         model.addAttribute("newArrivals", newArrivals);
         model.addAttribute("bestSellers", bestSellers);
@@ -114,7 +128,7 @@ public class HomeController {
                 : null;
 
         // Get all active vouchers (for "Tất cả" tab)
-        List<Voucher> allVouchers = voucherService.findActiveVouchers();
+        List<Voucher> allVouchers = voucherService.findActiveVouchersFor(username);
 
         // Get saved vouchers for user (for "Voucher của tôi" tab)
         List<Voucher> savedVouchers = username != null
