@@ -19,7 +19,11 @@
       <td>{{item.email}}</td>
       <td>{{item.sdt}}</td>
       <td>{{item.address}}</td>
-      <td><i ng-click="edit(item)" class="fa-solid fa-pen-to-square"></i></td>
+        <td>
+            <button type="button" class="btn btn-sm btn-outline-danger" ng-click="delete(item)">
+                <i class="fa-solid fa-trash"></i> Xóa
+            </button>
+        </td>
     </tr>
     </tbody>
   </table>

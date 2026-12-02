@@ -14,4 +14,6 @@ public interface BrandService {
 	List<Object[]> getAllBrandsWithCount();
 	
 	Map<Brand, Long> countProductsByBrand();
+
+    void delete(Integer id);
 }

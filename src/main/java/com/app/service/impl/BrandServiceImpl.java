@@ -48,4 +48,15 @@ public class BrandServiceImpl implements BrandService {
 		}
 		return countMap;
 	}
+
+    @Override
+    public void delete(Integer id) {
+        Brand brand = bdao.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Thương hiệu không tồn tại!"));
+        long count = bdao.countProductsByBrandId(id);
+        if (count > 0) {
+            throw new IllegalStateException("Không thể xóa: thương hiệu này đang có " + count + " sản phẩm!");
+        }
+        bdao.delete(brand);
+    }
 }

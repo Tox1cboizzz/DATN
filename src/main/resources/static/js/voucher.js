@@ -452,5 +452,150 @@ app.controller("voucher-ctrl", function ($scope, $http, $timeout) {
 		$scope.closeDetailModal();
 		$scope.edit($scope.detailItem);
 	};
+
+	// ==================== ÁP DỤNG VOUCHER Ở GIỎ HÀNG ====================
+
+    let appliedVoucher = null;
+
+    function formatVoucherMoney(amount) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(amount)) + ' ₫';
+    }
+
+    function getVoucherSubtotal() {
+        // Lấy tạm tính từ dữ liệu Thymeleaf đã render
+        const subtotalElement = document.getElementById('subtotal-amount');
+
+        if (typeof subtotalFromJava !== 'undefined' && subtotalFromJava > 0) {
+            return Number(subtotalFromJava);
+        }
+
+        return Number(
+            subtotalElement?.textContent.replace(/[^\d]/g, '') || 0
+        );
+    }
+
+    function getShippingFee() {
+        const shippingElement = document.getElementById('shipping-amount');
+
+        return Number(
+            shippingElement?.textContent.replace(/[^\d]/g, '') || 0
+        );
+    }
+
+    function showVoucherMessage(message, type = 'danger') {
+        const messageElement = document.getElementById('voucher-message');
+
+        if (!messageElement) return;
+
+        messageElement.className = `d-block mb-2 text-${type}`;
+        messageElement.textContent = message;
+    }
+
+    function updateVoucherTotal(discount = 0) {
+        const subtotal = getVoucherSubtotal();
+        const shipping = getShippingFee();
+
+        const finalTotal = Math.max(0, subtotal + shipping - discount);
+
+        document.getElementById('total-amount').textContent =
+            formatVoucherMoney(finalTotal);
+
+        document.getElementById('discount-row').style.display =
+            discount > 0 ? 'flex' : 'none';
+
+        document.getElementById('discount-amount').textContent =
+            '-' + formatVoucherMoney(discount);
+
+        document.getElementById('discount-amount-value').value = discount;
+    }
+
+    window.applyVoucher = async function () {
+        const codeInput = document.getElementById('voucher-code');
+        const applyButton = document.getElementById('apply-voucher-btn');
+
+        const code = codeInput.value.trim();
+
+        if (!code) {
+            showVoucherMessage('Vui lòng nhập mã voucher!');
+            return;
+        }
+
+        const orderAmount = getVoucherSubtotal();
+
+        if (orderAmount <= 0) {
+            showVoucherMessage('Giá trị đơn hàng không hợp lệ!');
+            return;
+        }
+
+        applyButton.disabled = true;
+        applyButton.textContent = 'Đang kiểm tra...';
+
+        try {
+            const params = new URLSearchParams();
+
+            params.append('code', code);
+            params.append('orderAmount', orderAmount);
+
+            const response = await fetch('/api/vouchers/apply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || result.error || 'Voucher không hợp lệ!'
+                );
+            }
+
+            appliedVoucher = result;
+
+            // Lưu mã voucher để gửi lên CartController khi đặt hàng
+            document.getElementById('voucher-code-value').value =
+                result.voucherCode;
+
+            // Hiển thị thông tin voucher
+            document.getElementById('voucher-info').classList.remove('d-none');
+
+            document.getElementById('voucher-name').textContent =
+                `${result.voucherName || result.voucherCode} - Giảm ${formatVoucherMoney(result.discountAmount)}`;
+
+            document.getElementById('voucher-remove-btn').style.display = 'block';
+
+            showVoucherMessage('Áp dụng voucher thành công!', 'success');
+
+            updateVoucherTotal(result.discountAmount);
+
+        } catch (error) {
+            console.error('Lỗi áp dụng voucher:', error);
+
+            showVoucherMessage(error.message || 'Không thể áp dụng voucher!');
+        } finally {
+            applyButton.disabled = false;
+            applyButton.textContent = 'Áp dụng';
+        }
+    };
+
+
+    // ==================== HỦY VOUCHER ====================
+
+    window.removeVoucher = function () {
+        appliedVoucher = null;
+
+        document.getElementById('voucher-code').value = '';
+        document.getElementById('voucher-code-value').value = '';
+        document.getElementById('discount-amount-value').value = 0;
+
+        document.getElementById('voucher-info').classList.add('d-none');
+        document.getElementById('voucher-remove-btn').style.display = 'none';
+
+        showVoucherMessage('Đã hủy voucher.', 'secondary');
+
+        updateVoucherTotal(0);
+    };
 });
 

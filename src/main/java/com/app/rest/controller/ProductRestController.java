@@ -181,13 +181,12 @@ public class ProductRestController {
                 return ResponseEntity.notFound().build();
             }
 
-            productService.delete(id);
-
-            return ResponseEntity.ok(
-                    java.util.Map.of(
-                            "message", "Xóa sản phẩm thành công!"
-                    )
-            );
+            boolean deleted = productService.delete(id);
+            return ResponseEntity.ok(java.util.Map.of(
+                    "message", deleted
+                            ? "Xóa sản phẩm thành công!"
+                            : "Sản phẩm đã có đơn hàng/đánh giá nên không thể xóa hẳn. Đã chuyển sang trạng thái Ngừng bán.",
+                    "softDeleted", !deleted));
 
         } catch (Exception e) {
             log.error("Lỗi xóa sản phẩm ID {}: ", id, e);

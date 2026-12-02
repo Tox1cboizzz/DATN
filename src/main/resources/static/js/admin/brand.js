@@ -19,6 +19,19 @@ app.controller("brand-ctrl", function($scope, $http){
 		})
 	}
 
+    $scope.delete = function(id, name) {
+        if (!confirm("Bạn có chắc muốn xóa thương hiệu '" + name + "'?")) return;
+        $http.delete("/rest/brands/" + id).then(resp => {
+            alert("Xóa thương hiệu thành công!");
+            $http.get("/rest/brands/count").then(r => {
+                $scope.items = r.data;
+                if ($scope.pager.page >= $scope.pager.count) $scope.pager.page = Math.max($scope.pager.count - 1, 0);
+            });
+        }).catch(error => {
+            alert((error.data && error.data.message) ? error.data.message : "Không thể xóa thương hiệu này!");
+        });
+    };
+
 	$scope.reset = function() {
 		$scope.form = {}
 	}

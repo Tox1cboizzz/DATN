@@ -33,11 +33,11 @@ public class SecurityConfiguration {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/vip/notify/**").hasAnyRole("STAF", "ADMIN");
-                    auth.requestMatchers("/vip/**").authenticated();
                     auth.requestMatchers("/order/**", "/cart/**").authenticated();
                     auth.requestMatchers("/admin/**").hasAnyRole("STAF", "ADMIN");
                     auth.requestMatchers("/rest/authorities").hasRole("ADMIN");
+                    auth.requestMatchers(org.springframework.http.HttpMethod.DELETE, "/rest/**")
+                            .hasAnyRole("STAF", "ADMIN", "DIRE");
                     auth.anyRequest().permitAll();
                 })
                 .formLogin(login -> login

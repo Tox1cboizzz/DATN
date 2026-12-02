@@ -6,6 +6,19 @@ app.controller("customer-ctrl", function($scope, $http){
 		$scope.items = resp.data;
 	})
 
+    $scope.delete = function(item) {
+        if (!confirm("Bạn có chắc muốn xóa khách hàng " + item.username + "?\nHành động này không thể hoàn tác!")) return;
+        $http.delete("/rest/accounts/" + encodeURIComponent(item.username)).then(resp => {
+            alert("Xóa khách hàng thành công!");
+            $http.get("/rest/accounts").then(r => {
+                $scope.items = r.data;
+                if ($scope.pager.page >= $scope.pager.count) $scope.pager.page = Math.max($scope.pager.count - 1, 0);
+            });
+        }).catch(error => {
+            alert((error.data && error.data.message) ? error.data.message : "Không thể xóa khách hàng này!");
+        });
+    };
+
 	$scope.pager = {
 		page: 0,
 		size: 10,

@@ -24,4 +24,6 @@ public interface AccountService {
 
 	boolean existsBySdt(String Sdt);
 	Account findByUsername(String username);
+
+    void delete(String username, String currentUser);
 }

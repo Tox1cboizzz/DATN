@@ -71,28 +71,22 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public void delete(Integer id) {
-
-        // Kiểm tra sản phẩm tồn tại
+    public boolean delete(Integer id) {
         Product product = pdao.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm!"));
 
-        // Kiểm tra ràng buộc đơn hàng và đánh giá
         boolean hasOrders = pdao.existsInOrderDetails(id);
         boolean hasFeedbacks = pdao.existsInFeedbacks(id);
 
         if (hasOrders || hasFeedbacks) {
-
-            // Đã có dữ liệu liên quan -> Xóa mềm
-            product.setAvailable(false);
+            product.setAvailable(false);   // xóa mềm
             pdao.save(product);
-
-        } else {
-
-            // Chưa có dữ liệu liên quan -> Xóa cứng
-            productSizeDAO.deleteByProductId(id);
-            pdao.delete(product);
+            return false;
         }
+
+        productSizeDAO.deleteByProductId(id);
+        pdao.delete(product);
+        return true;
     }
 
     @Override

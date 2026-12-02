@@ -73,7 +73,7 @@ public class ChatController {
     }
 
     private String callGeminiAPI(String prompt) {
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + geminiApiKey;
 
         JSONObject jsonBody = new JSONObject();
         JSONArray parts = new JSONArray();

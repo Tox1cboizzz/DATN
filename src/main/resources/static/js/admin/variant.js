@@ -61,7 +61,6 @@ app.controller("variant-ctrl", function ($scope, $http) {
                 id: null,
                 size: "",
                 color: { id: null },
-                price: $scope.selectedProduct.price || 0,
                 quantity: 1,
                 product: { id: $scope.selectedProduct.id }
             };
@@ -83,9 +82,6 @@ app.controller("variant-ctrl", function ($scope, $http) {
         }
         if ($scope.form.quantity == null || $scope.form.quantity < 0) {
             return alert("Tồn kho phải là số không âm!");
-        }
-        if ($scope.form.price == null || $scope.form.price < 0) {
-            return alert("Giá bán không hợp lệ!");
         }
 
         if ($scope.isEdit) {
@@ -110,17 +106,20 @@ app.controller("variant-ctrl", function ($scope, $http) {
     };
 
     // Delete variant
-    $scope.deleteVariant = function (id) {
-        if (!confirm("Bạn có chắc muốn xóa biến thể này? Hành động này không thể hoàn tác!")) {
+    $scope.deleteVariant = function (v) {
+        var label = (v.color && v.color.name ? v.color.name + " - " : "") + v.size;
+        if (!confirm("Bạn có chắc muốn xóa biến thể '" + label + "'? Hành động này không thể hoàn tác!")) {
             return;
         }
 
-        $http.delete(`/rest/productsize/delete/${id}`).then(resp => {
-            alert("Xóa thành công!");
+        $http.delete(`/rest/productsize/delete/${v.id}`).then(resp => {
+            alert("Xóa biến thể thành công!");
             $scope.loadVariants($scope.selectedProduct.id);
         }).catch(err => {
             console.error(err);
-            alert("Lỗi khi xóa! Có thể biến thể này đang nằm trong đơn hàng.");
+            var msg = (err.data && err.data.message) ? err.data.message
+                : (typeof err.data === "string" && err.data ? err.data : "Không thể xóa biến thể này!");
+            alert(msg);
         });
     };
 });

@@ -53,8 +53,15 @@ public class ProductSizeRestController {
     }
   }
 
-  @DeleteMapping("delete/{id}")
-  public void delete(@PathVariable("id") Integer id) {
-    dao.deleteById(id);
-  }
+    @DeleteMapping("delete/{id}")
+    public ResponseEntity<?> delete(@PathVariable("id") Integer id) {
+        try {
+            productSizeService.delete(id);
+            return ResponseEntity.ok(java.util.Map.of("message", "Xóa biến thể thành công!"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(409).body(java.util.Map.of("message", e.getMessage()));
+        }
+    }
 }

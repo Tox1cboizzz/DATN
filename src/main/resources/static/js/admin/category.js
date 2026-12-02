@@ -29,7 +29,7 @@ app.controller("category-ctrl", function($scope, $http){
 			$('#confirm').css('display', 'none'); // Ẩn modal
 			alert("Xóa danh mục thành công!");
 		}).catch(error => {
-			alert("Lỗi khi xóa danh mục. Có thể danh mục đang được sử dụng!");
+            alert((error.data && error.data.message) ? error.data.message : "Lỗi khi xóa danh mục!");
 			console.log("Error :", error);
 		});
 	};

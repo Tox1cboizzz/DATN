@@ -72,9 +72,9 @@
 
             <div class="variant-grid-container">
                 <div class="variant-product-card" ng-repeat="item in items | filter:searchText"
-                    ng-click="selectProduct(item)">
+                     ng-click="selectProduct(item)">
                     <img ng-src="/images/{{item.image}}" class="variant-product-img" loading="lazy"
-                        onerror="this.src='/images/upload.png'">
+                         onerror="this.src='/images/upload.png'">
                     <div class="variant-product-name">{{item.name}}</div>
                 </div>
             </div>
@@ -100,40 +100,38 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light text-secondary" style="font-size: 0.85rem;">
-                        <tr>
-                            <th>KÍCH THƯỚC (SIZE)</th>
-                            <th>MÀU SẮC</th>
-                            <th>GIÁ BÁN</th>
-                            <th>TỒN KHO</th>
-                            <th class="text-center">HÀNH ĐỘNG</th>
-                        </tr>
+                    <tr>
+                        <th>KÍCH THƯỚC (SIZE)</th>
+                        <th>MÀU SẮC</th>
+                        <th>TỒN KHO</th>
+                        <th class="text-center">HÀNH ĐỘNG</th>
+                    </tr>
                     </thead>
                     <tbody>
-                        <tr ng-repeat="v in variants">
-                            <td class="fw-bold">{{v.size}}</td>
-                            <td>
+                    <tr ng-repeat="v in variants">
+                        <td class="fw-bold">{{v.size}}</td>
+                        <td>
                                 <span class="badge"
-                                    style="background-color: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;">
+                                      style="background-color: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;">
                                     {{v.color.name || 'Mặc định'}}
                                 </span>
-                            </td>
-                            <td class="text-danger fw-bold">{{v.price | currency:"":0}} ₫</td>
-                            <td>
-                                <span class="badge bg-success" ng-if="v.quantity > 0">{{v.quantity}} sản phẩm</span>
-                                <span class="badge bg-danger" ng-if="v.quantity <= 0">Hết hàng</span>
-                            </td>
-                            <td class="text-center">
-                                <button class="btn btn-sm btn-outline-primary me-2" ng-click="openVariantModal(v)">
-                                    <i class="fa-solid fa-pen"></i> Sửa
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger" ng-click="deleteVariant(v.id)">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        <tr ng-if="variants.length === 0">
-                            <td colspan="5" class="text-center py-4 text-muted">Sản phẩm này chưa có biến thể nào.</td>
-                        </tr>
+                        </td>
+                        <td>
+                            <span class="badge bg-success" ng-if="v.quantity > 0">{{v.quantity}} sản phẩm</span>
+                            <span class="badge bg-danger" ng-if="v.quantity <= 0">Hết hàng</span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-primary me-2" ng-click="openVariantModal(v)">
+                                <i class="fa-solid fa-pen"></i> Sửa
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" ng-click="deleteVariant(v)">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr ng-if="variants.length === 0">
+                        <td colspan="4" class="text-center py-4 text-muted">Sản phẩm này chưa có biến thể nào.</td>
+                    </tr>
                     </tbody>
                 </table>
             </div>
@@ -144,7 +142,7 @@
 
 <!-- Modal Thêm/Sửa Biến Thể -->
 <div class="modal custom-modal show" tabindex="-1" ng-if="showModal"
-    ng-style="{'display': 'block', 'background': 'rgba(0,0,0,0.5)'}">
+     ng-style="{'display': 'block', 'background': 'rgba(0,0,0,0.5)'}">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header text-white" style="background: linear-gradient(135deg, #00B156, #009647);">
@@ -171,14 +169,9 @@
                         <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Màu
                             sắc <span class="text-danger">*</span></label>
                         <select class="form-select" ng-model="form.color.id"
-                            ng-options="c.id as c.name for c in colors" required>
+                                ng-options="c.id as c.name for c in colors" required>
                             <option value="">-- Chọn màu --</option>
                         </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Giá
-                            bán (₫) <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" ng-model="form.price" min="0">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;">Tồn
@@ -189,9 +182,9 @@
             </div>
             <div class="modal-footer bg-white border-top-0 pt-0 pb-4 px-4 justify-content-end">
                 <button type="button" class="btn btn-light px-4 rounded-3 text-secondary fw-semibold border"
-                    ng-click="closeVariantModal()">Hủy</button>
+                        ng-click="closeVariantModal()">Hủy</button>
                 <button type="button" class="btn btn-success px-4 rounded-3 fw-semibold shadow-sm"
-                    ng-click="saveVariant()">
+                        ng-click="saveVariant()">
                     <i class="fa-solid fa-floppy-disk me-1"></i> Lưu Biến Thể
                 </button>
             </div>

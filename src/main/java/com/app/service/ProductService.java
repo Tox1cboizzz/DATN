@@ -28,7 +28,7 @@ public interface ProductService {
 
     Product update(Product product);
 
-    void delete(Integer id);
+    boolean delete(Integer id);   // true = xóa hẳn, false = chỉ ẩn (đã có đơn/đánh giá)
 
     void deleteAllProducts();
 

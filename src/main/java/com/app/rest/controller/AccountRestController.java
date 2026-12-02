@@ -1,9 +1,6 @@
 package com.app.rest.controller;
 
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import com.app.dao.RoleDAO;
 import com.app.dto.AccountDTO;
@@ -11,6 +8,7 @@ import com.app.entity.Authority;
 import com.app.entity.Role;
 import com.app.service.AuthorityService;
 import com.app.service.RoleService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -89,7 +87,17 @@ public class AccountRestController {
     }
 
 
-
+    @DeleteMapping("/{username}")
+    public ResponseEntity<?> delete(@PathVariable("username") String username, HttpServletRequest request) {
+        try {
+            accountService.delete(username, request.getRemoteUser());
+            return ResponseEntity.ok(Map.of("message", "Xóa khách hàng thành công!"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(409).body(Map.of("message", e.getMessage()));
+        }
+    }
 
 //	@PutMapping("update")
 //	public void updateUser(@RequestBody Account account) {

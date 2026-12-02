@@ -11,7 +11,10 @@
 			</div>
 			<div class="card-footer">
 				<strong>{{item[0].name}}</strong>
-				<span><i class="fa-solid fa-arrow-right"></i></span>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        ng-click="delete(item[0].id, item[0].name)">
+                    <i class="fa-solid fa-trash"></i> Xóa
+                </button>
 			</div>
 		</div>
 	</div>

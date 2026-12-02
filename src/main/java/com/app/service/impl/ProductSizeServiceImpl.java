@@ -1,5 +1,6 @@
 package com.app.service.impl;
 
+import com.app.dao.OrderDetailDAO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -7,6 +8,9 @@ import com.app.dao.ColorDAO;
 import com.app.dao.ProductSizeDAO;
 import com.app.entity.ProductSize;
 import com.app.service.ProductSizeService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ProductSizeServiceImpl implements ProductSizeService {
@@ -40,5 +44,29 @@ public class ProductSizeServiceImpl implements ProductSizeService {
             throw new IllegalArgumentException("Biến thể không tồn tại!");
         }
         return pzdao.save(productSize);
+    }
+    @Autowired
+    OrderDetailDAO orderDetailDAO;
+
+    @Override
+    public void delete(Integer id) {
+        ProductSize ps = pzdao.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Biến thể không tồn tại!"));
+
+        if (ps.getProduct() != null) {
+            List<String> labels = new ArrayList<>();
+            labels.add(ps.getSize());
+            if (ps.getColor() != null && ps.getColor().getName() != null) {
+                labels.add(ps.getColor().getName() + " - " + ps.getSize());
+            }
+            long active = orderDetailDAO.countByVariantInOrderStatuses(
+                    ps.getProduct().getId(), labels,
+                    List.of("Đã đặt", "Đã xác nhận", "Đang giao"));
+            if (active > 0) {
+                throw new IllegalStateException("Không thể xóa: biến thể này đang nằm trong " + active
+                        + " đơn hàng chưa hoàn tất (Đã đặt / Đã xác nhận / Đang giao)!");
+            }
+        }
+        pzdao.delete(ps);
     }
 }

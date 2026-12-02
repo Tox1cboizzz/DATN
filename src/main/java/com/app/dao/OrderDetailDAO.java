@@ -1,10 +1,12 @@
 package com.app.dao;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.app.entity.Order;
@@ -30,4 +32,10 @@ public interface OrderDetailDAO extends JpaRepository<OrderDetail, Long> {
 
   // Lấy danh sách chi tiết đơn hàng theo đơn hàng
   List<OrderDetail> findByOrder(Order order);
+
+    @Query("SELECT COUNT(od) FROM OrderDetail od WHERE od.product.id = :productId "
+            + "AND od.size IN :sizeLabels AND od.order.status IN :statuses")
+    long countByVariantInOrderStatuses(@Param("productId") Integer productId,
+                                       @Param("sizeLabels") Collection<String> sizeLabels,
+                                       @Param("statuses") Collection<String> statuses);
 }
